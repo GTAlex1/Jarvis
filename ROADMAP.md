@@ -9,7 +9,7 @@ Nexora es el nombre provisional desde 0.7.0. Se revisará su disponibilidad lega
 | 0.6.4 | Reconocimiento avanzado y seguridad de voz. |
 | 0.6.4.1 | Diagnóstico biométrico, corrección de BUG-064-001 y perfiles de seguridad. El propietario validó persistencia y órdenes tras una pausa. |
 | 0.6.4.2 | Voice & Recognition Overhaul. Validación interna de activación continua, reconocimiento, adaptación voluntaria, seguridad y actualizador. |
-| 0.6.5 | Universal Application Intelligence. Candidata con catálogo local y comprobación del arranque; queda pendiente validar el comportamiento real de los clientes en Windows. |
+| 0.6.5 | Universal Application Intelligence. Catálogo local y comprobación del arranque. rc.4 prioriza seguridad, fiabilidad y las regresiones observadas en rc.3; sigue pendiente la validación física. |
 | 0.6.5.1 | Infraestructura de betatesting, diagnósticos voluntarios, feedback, canales de actualización y recuperación. |
 | 0.6.5.2 | Fase A: servidor oficial de Discord. Fase B: bot comunitario e integraciones. |
 | 0.6.5.3 | Nexora Hub con sugerencias, votaciones, feedback, panel de administración y sincronización con Discord. |
@@ -26,6 +26,10 @@ Sigue pendiente comprobar las activaciones accidentales durante conversaciones y
 En rc.1, la referencia a game_roots interrumpió el catálogo en los equipos que tenían ejecutables indexados. El propietario reprodujo el fallo con Poke Gacha Online, Rocket League y Genshin Impact. También encontró nombres técnicos en las confirmaciones y errores al transcribir nombres extranjeros. rc.2 corrige el ámbito de game_roots, incorpora identidades de ventana, sugiere nombres usando el catálogo y ofrece un modelo inglés local. La comprobación física de Epic y HoYoPlay sigue pendiente.
 
 La rc.2 adelanta solo el reconocimiento necesario para resolver aplicaciones y juegos. La comprensión conversacional, los acentos y expresiones regionales siguen en 0.9.0.1.
+
+### Validación física de rc.3 y preparación de rc.4
+
+El propietario confirmó Rocket League y Fortnite por Epic, juegos de Steam, la PWA y el rechazo de órdenes ajenas en su prueba. Registró resultados parciales en conversación simultánea y monitores, fallos en activaciones accidentales, reconocimiento natural y órdenes compuestas, y comprobación de UAC de HoYoPlay pendiente. El [seguimiento de rc.4](docs/seguimiento-rc4.md) registra los cambios y las pruebas siguientes.
 
 ### Detección y ejecución de videojuegos
 

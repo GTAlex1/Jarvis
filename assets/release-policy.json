@@ -93,6 +93,10 @@
       "issues": [
         "Validación física de audio en llamadas, voz multilingüe y launchers pendiente"
       ]
+    },
+    "0.6.5-rc.4": {
+      "channel": "experimental",
+      "status": "pendiente de validación"
     }
   }
 }

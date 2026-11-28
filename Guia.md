@@ -20,6 +20,10 @@ Los comandos y la consulta de actualizaciones se completan en segundo plano. El 
 - Ejecuta `ventanas` para ver los programas y sus títulos. Si hay dos ventanas de VS Code, usa una parte del título que identifique la ventana que quieres mover.
 - Si la aplicación limita su tamaño mínimo, el asistente muestra las dimensiones solicitadas y las que consiguió aplicar.
 
+«Mueve Discord al monitor de arriba» busca otra pantalla desde la ventana actual. «Pon Discord en la parte de arriba del monitor» usa la mitad superior en la pantalla actual. Usa **Ver distribución de pantallas…** en la bandeja para ver coordenadas, modelo y alias cuando Windows los exponga.
+
+«No cierres Spotify» reconoce una prohibición. «Cancela la orden anterior» cancela una acción pendiente. Si JARVIS reconoce dos acciones en la misma frase, pedirá órdenes separadas.
+
 ## Motores de voz
 
 | Componente | Uso | Empaquetado |

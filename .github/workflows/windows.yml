@@ -24,7 +24,6 @@ jobs:
   build:
     permissions:
       contents: write
-      actions: write
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +35,7 @@ jobs:
       - run: python -c 'from english_voice import install; install()'
       - run: python -m compileall -q .
       - name: Prueba comandos, bandeja, voz y rutas de captura sin micrófono físico
-        run: python -m unittest -v test_commands test_resident test_voice test_audio_input test_dialogue test_security test_permissions test_biometric_audio test_voice_overhaul test_app_catalog test_rc2 test_rc3
+        run: python -m unittest -v test_commands test_resident test_voice test_audio_input test_dialogue test_security test_permissions test_biometric_audio test_voice_overhaul test_app_catalog test_rc2 test_rc3 test_rc4
       - name: Comprueba la comparación de versiones
         run: python -c "from updater import version_tuple; assert version_tuple('v0.10.0') > version_tuple('0.9.9'); assert version_tuple('0.6.4') < version_tuple('0.6.4.1') < version_tuple('0.6.5')"
       - name: Empaqueta JARVIS y los motores de voz
@@ -87,7 +86,7 @@ jobs:
           } finally {
             Get-Process JARVIS -ErrorAction SilentlyContinue | Stop-Process -Force
           }
-      - name: Prueba sustitución, recuperación y actualización desde 0.4.1, 0.6.4, 0.6.4.1 y 0.6.4.2
+      - name: Prueba sustitución, recuperación y actualización desde versiones anteriores y rc.3
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -112,6 +111,11 @@ jobs:
           gh release download v0.6.4.2 --repo $env:GITHUB_REPOSITORY --pattern JARVIS.exe --dir catalog-probe
           if ($LASTEXITCODE -ne 0) { throw 'No se obtuvo el ejecutable de la 0.6.4.2.' }
           $env:JARVIS_TEST_CATALOG_PREVIOUS_EXE = (Resolve-Path catalog-probe/JARVIS.exe).Path
+          git fetch --depth=1 origin tag v0.6.5-rc.3
+          if ($LASTEXITCODE -ne 0) { throw 'No se obtuvo el código de rc.3.' }
+          gh release download v0.6.5-rc.3 --repo $env:GITHUB_REPOSITORY --pattern JARVIS.exe --dir experimental-probe
+          if ($LASTEXITCODE -ne 0) { throw 'No se obtuvo el ejecutable rc.3 para la prueba.' }
+          $env:JARVIS_TEST_EXPERIMENTAL_EXE = (Resolve-Path experimental-probe/JARVIS.exe).Path
           python -m unittest -v test_update_windows
       - uses: actions/upload-artifact@v4
         with:
@@ -140,7 +144,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear el commit de la wiki.' }
           git -C wiki-publish push origin HEAD:master
           if ($LASTEXITCODE -ne 0) { throw 'No se pudo publicar la wiki.' }
-      - name: Publica la candidata experimental y retira artefactos defectuosos
+      - name: Publica y verifica la candidata experimental
         if: github.ref == 'refs/heads/dev/0.6.5-universal-apps'
         shell: pwsh
         env:
@@ -148,36 +152,21 @@ jobs:
         run: |
           $version = python -c "from updater import VERSION; print(VERSION)"
           if ($LASTEXITCODE -ne 0) { throw 'No se pudo leer la versión.' }
-          if ($version -ne '0.6.5-rc.3') { exit 0 }
+          if ($version -ne '0.6.5-rc.4') { exit 0 }
           $tag = "v$version"
+          $hash = (Get-FileHash dist/JARVIS.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $size = (Get-Item dist/JARVIS.exe).Length
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag dist/JARVIS.exe --target $env:GITHUB_SHA --repo $env:GITHUB_REPOSITORY --title "JARVIS $tag · Experimental" --notes-file docs/release-rc3.md --prerelease --latest=false
+            gh release create $tag dist/JARVIS.exe --target $env:GITHUB_SHA --repo $env:GITHUB_REPOSITORY --title "JARVIS $tag · Experimental" --notes-file docs/release-rc4.md --prerelease --latest=false
             if ($LASTEXITCODE -ne 0) { throw 'No se pudo publicar la candidata.' }
           }
           $json = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag"
           if ($LASTEXITCODE -ne 0) { throw 'No se pudo verificar la candidata publicada.' }
           $release = $json | ConvertFrom-Json
-          $verified = $release.assets | Where-Object { $_.name -eq 'JARVIS.exe' -and $_.digest -match '^sha256:[0-9a-f]{64}$' }
-          if ($release.draft -or -not $release.prerelease -or -not $verified) { throw 'La candidata no ofrece un ejecutable verificable.' }
-          $registry = Get-Content assets/release-policy.json -Raw | ConvertFrom-Json
-          $broken = $registry.versions.'0.6.5-rc.1'
-          if ($broken.status -notin @('defectuosa', 'retirada')) { exit 0 }
-          foreach ($artifact in $broken.artifacts) {
-            $endpoint = "repos/$env:GITHUB_REPOSITORY/actions/artifacts/$($artifact.id)"
-            $info = gh api $endpoint 2>&1
-            if ($LASTEXITCODE -ne 0) {
-              if ("$info" -match 'HTTP 404') { continue }
-              throw 'No se pudo verificar el artefacto anterior.'
-            }
-            $details = ("$info" | ConvertFrom-Json)
-            if ($details.name -ne 'JARVIS-Windows-x64' -or $details.workflow_run.head_sha -ne $artifact.head) {
-              throw 'La identidad del artefacto anterior no coincide con el registro.'
-            }
-            gh api --method DELETE $endpoint
-            if ($LASTEXITCODE -ne 0) { throw 'No se pudo retirar el artefacto defectuoso.' }
-            Write-Output "Artefacto retirado: $($artifact.id)"
-          }
+          $verified = $release.assets | Where-Object { $_.name -eq 'JARVIS.exe' -and $_.digest -eq "sha256:$hash" -and $_.size -eq $size }
+          if ($release.draft -or -not $release.prerelease -or -not $verified) { throw 'La descarga publicada no coincide con el ejecutable probado.' }
+          Write-Output "SHA-256 $hash ($size bytes)"
       - name: Publica una versión nueva
         if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
         shell: pwsh

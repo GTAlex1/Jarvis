@@ -44,3 +44,11 @@ El analizador confundía una dirección del monitor con una posición de ventana
 ## Órdenes compuestas
 
 Una orden con dos acciones identificables se rechaza completa, por escrito o por voz, y pide una por turno. «Y» por sí sola sigue siendo válida en nombres y en el comando de cierre con launcher asociado. El soporte de ejecución por lotes queda para automatizaciones, donde cada acción podrá confirmar permisos y resultados por separado. La detección depende de que la transcripción conserve la segunda acción, y se comprobará físicamente junto con el historial.
+
+## Validación física prioritaria
+
+1. Desde rc.3, busca rc.4 en Experimental y comprueba que las preferencias y el perfil Libertad siguen activos tras reiniciar.
+2. En Discord, prueba conversación propia y órdenes ajenas con auriculares y altavoces. Anota por separado activación inesperada, transcripción, autorización y ejecución.
+3. Comprueba Valorant, Honkai: Star Rail y Genshin Impact con el cliente abierto y cerrado. Verifica el proceso real, el caso que exige Jugar y el mensaje al cancelar UAC o cerrar un cliente elevado. Repite Epic, Steam y la PWA como regresión.
+4. Prueba «monitor de arriba», «parte de arriba del monitor», «monitor principal» y un alias de cada ASUS. Compara la lista con Alt+Tab antes y después de minimizar y desconectar una pantalla.
+5. Prueba «quítame Spotify», nombres ingleses, una negación y una orden compuesta. Comprueba en el historial qué palabras entendió JARVIS. Si falta la segunda acción en la transcripción, registra la diferencia como fallo acústico.

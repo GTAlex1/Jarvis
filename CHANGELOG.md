@@ -1,5 +1,14 @@
 # Cambios de JARVIS
 
+## 0.6.5-rc.4 · Fiabilidad y reconocimiento
+
+- Reconoce prohibiciones, cancelaciones y órdenes compuestas sin ejecutar acciones parciales. Ajusta la activación y separa activación vacía de fallo de captura.
+- Selecciona el producto registrado de Riot cuando no hay acceso específico, distingue accesos de HoYoPlay y evita solicitudes duplicadas. Verifica el juego antes de confirmar el arranque.
+- Distingue acceso denegado, aplicaciones elevadas y consentimiento del usuario. Solicita abrir juegos sin forzar el foco.
+- Mejora el cotejo contextual en español y utiliza el modelo inglés instalado como segunda lectura opcional del nombre.
+- Acota el diagnóstico de reproducción simultánea al intervalo de la intervención.
+- Filtra ventanas auxiliares. Añade selección relativa de monitores, alias persistentes y vista de la distribución.
+
 ## 0.6.5-rc.3 · Canal experimental
 
 - Añade canales persistentes, regreso confirmado a estable y bloqueo de versiones retiradas.
