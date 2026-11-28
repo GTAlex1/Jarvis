@@ -26,3 +26,14 @@ Diez órdenes sintéticas y controles del corpus activo, en Linux sobre Intel Xe
 faster-whisper y whisper.cpp acertaron los tres controles sin orden, pero ningún comando válido del corpus con palabra de activación. El resultado no estima el rendimiento de un modelo mayor ni una segunda lectura de audio que ya excluya la palabra de activación. En la prueba de esta candidata no se usó VRAM para estas tres configuraciones. Queda medir nombres extranjeros, consumo de GPU y VRAM y latencia en la RX 7700 XT mientras se juega. La [guía](../Guia.md#evaluación-de-motores-y-rendimiento) conserva la comparación histórica de faster-whisper.
 
 Para registrar la coexistencia en la Radeon, ejecuta el mismo corpus en CPU y con Vulkan, con idénticos pesos y número de hilos, primero en escritorio y después con el mismo juego y escena. Anota mediana y percentil 95 por orden, CPU, memoria dedicada y compartida y cambios de FPS. Para evaluar el habla real harán falta frases consentidas en ambos idiomas y los nombres de aplicaciones que se usan habitualmente.
+
+## Comparación de rc.4 con rc.3
+
+Mismo corpus de diez clips sintéticos y mismo entorno Linux. Las prohibiciones cuentan como controles correctos si no producen una acción. Se conserva Vosk con PocketSphinx, sin usar GPU ni enviar audio fuera del equipo.
+
+| Revisión | Casos correctos | Mediana por clip | CPU total | Pico de RAM |
+| --- | ---: | ---: | ---: | ---: |
+| rc.3 | 8/10 | 847 ms | 7,78 s | 182,1 MiB |
+| rc.4 | 8/10 | 869 ms | 7,33 s | 184,8 MiB |
+
+Dos solicitudes de reinicio del corpus quedaron sin reconocer en ambas revisiones. La medición no representa variabilidad de hablantes ni latencia de una segunda lectura bilingüe. La lectura opcional del nombre requiere el modelo inglés de Vosk, de 41 MB comprimidos, ya disponible desde el menú de idioma. El modelo se ejecuta localmente y se libera tras inactividad. [Licencia y catálogo de modelos](https://alphacephei.com/vosk/models)

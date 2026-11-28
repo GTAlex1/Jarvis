@@ -52,3 +52,7 @@ Una orden con dos acciones identificables se rechaza completa, por escrito o por
 3. Comprueba Valorant, Honkai: Star Rail y Genshin Impact con el cliente abierto y cerrado. Verifica el proceso real, el caso que exige Jugar y el mensaje al cancelar UAC o cerrar un cliente elevado. Repite Epic, Steam y la PWA como regresión.
 4. Prueba «monitor de arriba», «parte de arriba del monitor», «monitor principal» y un alias de cada ASUS. Compara la lista con Alt+Tab antes y después de minimizar y desconectar una pantalla.
 5. Prueba «quítame Spotify», nombres ingleses, una negación y una orden compuesta. Comprueba en el historial qué palabras entendió JARVIS. Si falta la segunda acción en la transcripción, registra la diferencia como fallo acústico.
+
+## Validación automatizada
+
+Linux con Python 3.12: 149 pruebas descubiertas, 132 aprobadas y 17 omitidas por plataforma o modelo opcional. La comparación reproducible de PocketSphinx y Vosk obtuvo 8/10 en ambas candidatas; sigue pendiente medir hablantes reales y GPU. [Datos y condiciones](evaluacion-motores.md)

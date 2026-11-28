@@ -90,11 +90,15 @@ Consulta la [cobertura por proveedor](docs/catalogo-aplicaciones.md), la [guía 
 | Función | Ejemplos |
 | --- | --- |
 | Abrir una aplicación o juego | `abre VSCode`, `abre Chrome` |
-| Ver el último arranque | «estado del arranque» o «launch status» |\n| Ver y actualizar el catálogo | `aplicaciones`, `actualiza aplicaciones`; `ventanas` muestra lo que está abierto |
+| Ver el último arranque | «estado del arranque» o «launch status» |
+| Ver y actualizar el catálogo | `aplicaciones`, `actualiza aplicaciones`; `ventanas` muestra lo que está abierto |
 | Comprobar el cierre de un juego y su cliente | «cierra Rocket League y su launcher», «cierra Honkai, pero deja HoYoPlay abierto» |
 | Cerrar una ventana | `cierra Chrome`, `cierra el Bloc de notas` |
 | Minimizar y restaurar | `minimiza Chrome`, `restaura Firefox` |
 | Primer plano | `enfoca Spotify`, `activa VSCode` |
+| Cambiar de monitor | «mueve Discord al monitor de arriba», «mueve Firefox al monitor principal» |
+| Posicionar dentro del monitor | «pon Discord en la parte de arriba del monitor» |
+| Prohibir o cancelar | «no cierres Spotify», «cancela la orden anterior» |
 | Maximizar y centrar | `maximiza VSCode`, `centra el Explorador` |
 | Mitades | `Chrome izquierda`, `Firefox derecha`, `VSCode arriba`, `VSCode abajo` |
 | Esquinas | `Chrome esquina superior izquierda`, `Chrome arriba derecha`, `VSCode abajo izquierda`, `VSCode esquina inferior derecha` |
