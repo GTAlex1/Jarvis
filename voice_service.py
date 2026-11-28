@@ -65,12 +65,13 @@ class RecognitionRouteError(RecognitionError):
 
 
 class VoiceService:
-    def __init__(self, submit, on_state, on_catalog, on_test=None, on_cancel=None):
+    def __init__(self, submit, on_state, on_catalog, on_test=None, on_cancel=None, on_history=None):
         self.submit = submit
         self.on_state = on_state
         self.on_catalog = on_catalog
         self.on_test = on_test
         self.on_cancel = on_cancel
+        self.on_history = on_history or (lambda _text, _tag: None)
         self.meter = (0, "")
         self.test_progress = None
         self.preferred_routes = {}
@@ -555,6 +556,8 @@ class VoiceService:
                 continue
             if safe_stop and self.on_cancel:
                 self.on_cancel(None)  # Cancelling never grants permission.
+                self.on_history(f"VOZ · {transcript.text}", "you")
+                self.on_history("Cancelación: ninguna autorización concedida.", "reply")
                 dialogue.clear()
                 answer = f"De acuerdo, no {intent[1]} «{intent[2]}»." if power_veto else "De acuerdo, cancelado."
                 turn = Turn(speech=answer, end=True)
@@ -653,6 +656,8 @@ class VoiceService:
                     conflict = True
             if score < 0.80 or conflict:
                 dialogue.clear()
+                self.on_history(f"VOZ · {transcript.original or transcript.text}", "you")
+                self.on_history("Rechazo: no se pudo distinguir abrir de cerrar.", "reply")
                 self.trace("intención", "verbo_ambiguo")
                 return Turn(speech="No distinguí si quieres abrir o cerrar. Di Jarvis y repite la acción completa.",
                             end=True, accepted=False)
@@ -689,7 +694,7 @@ class VoiceService:
                             hints = (*hints, *foreign)
                     except ERRORS:
                         LOG.info("reconocimiento: segunda hipótesis contextual no disponible")
-            turn = replace(turn, command=ContextOrder(turn.command, hints, transcript.text, uncertain, secondary))
+            turn = replace(turn, command=ContextOrder(turn.command, hints, transcript.original or transcript.text, uncertain, secondary))
         elif isinstance(turn.command, (SelectedCommand, ApprovalAnswer)):
             turn = replace(turn, command=replace(turn.command, heard=transcript.text))
         self.notify("executing")

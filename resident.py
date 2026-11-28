@@ -16,7 +16,7 @@ from pathlib import Path
 
 from assistant import Assistant
 from adaptation_dialog import AdaptationDialog
-from commands import POWER_PROHIBITIONS, clean, parse
+from commands import POWER_PROHIBITIONS, clean, intent_labels, parse
 from permissions import BUTTON, CODE, HOTKEY, VERBAL, classify
 from security_dialog import SecurityDialog
 from dialogue import Clarification, SelectedCommand
@@ -87,6 +87,7 @@ class Resident:
             lambda *catalog: self.defer(self.show_catalog, *catalog),
             lambda result: self.defer(self.show_test, result),
             lambda speaker: self.defer(self.cancel_pending, speaker),
+            lambda text, tag: self.defer(self.record_voice, text, tag),
         )
         self.voice.context_names = self.assistant.desktop.context_names
         self.voice.set_security(self.policy.biometrics)
@@ -324,7 +325,8 @@ class Resident:
             self.panel.voice_test(result)
 
     def report_launch(self, result):
-        self.record_voice(result.message, "reply")
+        label = "Resultado verificado" if result.state in {"verified", "already_running"} else "Seguimiento"
+        self.record_voice(f"{label}: {result.message}", "reply")
         self.voice.trace("resultado", "arranque_" + result.state)
 
     def show_voice_status(self, state, detail):
@@ -391,6 +393,8 @@ class Resident:
             return True
         if self.is_exit_command(command):
             return False
+        if intent and intent[0] in {"compound", "prohibit"}:
+            self.panel.reply("Intenciones detectadas: " + ", ".join(intent_labels(command)) + ".")
         self.running_commands += 1
         self.tray.set_state("executing")
         future = self.assistant.submit(command)
@@ -512,11 +516,11 @@ class Resident:
         if isinstance(command, SelectedCommand):
             self.record_voice(f"Destino confirmado: {command.option.label}.", "reply")
         else:
-            intent = parse(command)
-            if intent and len(intent) > 1 and intent[0] in {"open", "close", "place", "focus", "restore", "minimize"}:
-                names = {"open": "abrir", "close": "cerrar", "place": "mover",
-                         "focus": "enfocar", "restore": "restaurar", "minimize": "minimizar"}
-                self.record_voice(f"Intención: {names[intent[0]]}.", "reply")
+            if heard and clean(heard) != str(command):
+                self.record_voice(f"Texto normalizado: {command}", "reply")
+            labels = intent_labels(command)
+            if labels:
+                self.record_voice("Intenciones detectadas: " + ", ".join(labels) + ".", "reply")
         self.run_voice_action(command, speaker, revision, reply)
 
     def run_voice_action(self, command, speaker, revision, reply, approved=False):
@@ -553,6 +557,8 @@ class Resident:
             LOG.info("permisos: rechazada categoría=%s motivo=%s", category, result.reason)
             self.voice.trace("permiso" if result.reason == "politica" else "resultado", result.reason)
             result = result.message
+        elif isinstance(command, str) and (parse(command) or ("",))[0] in {"compound", "prohibit", "cancel_order"}:
+            self.voice.trace("resultado", "sin_ejecucion")
         elif not isinstance(result, (Clarification, PowerScheduled)):
             LOG.info("permisos: orden despachada categoría=%s", category)
             self.voice.trace("permiso", "permitida")
@@ -561,6 +567,9 @@ class Resident:
             self.voice.trace("permiso", "destino_por_aclarar")
             if len(result.options) == 1:
                 self.record_voice(f"Destino probable: {result.options[0].label}.", "reply")
+            else:
+                labels = ", ".join(option.label for option in result.options)
+                self.record_voice("Destinos candidatos: " + labels + ".", "reply")
         if (isinstance(command, SelectedCommand) and isinstance(command.command, ContextOrder)
                 and isinstance(result, str) and not result.startswith(("No pude", "No encontré", "Se canceló"))):
             intent = parse(command.command)

@@ -121,3 +121,20 @@ class GameRouteTest(unittest.TestCase):
             verify_product_link(game, lambda path: (client, row["Arguments"]))
             with self.assertRaisesRegex(OSError, "cambió"):
                 verify_product_link(game, lambda path: (client, ""))
+
+
+class HistoryTest(unittest.TestCase):
+    def test_compound_history_describes_both_intents_and_incomplete_action(self):
+        from commands import intent_labels
+
+        self.assertEqual(intent_labels("Abre la calculadora y cierre Spotify"), ("abrir", "cerrar"))
+        self.assertEqual(intent_labels("Cierra Spotify y abre"), ("cerrar", "acción incompleta"))
+
+    def test_rejected_ambiguous_verb_is_reported_in_local_history(self):
+        audit = Mock()
+        service = VoiceService(Mock(), Mock(), Mock(), on_history=audit)
+        transcript = Transcript("abre Spotify", .88, words=(("abre", 0, .4, .55), ("spotify", .4, .9, .99)))
+        service.interpret(transcript, Dialogue(), VoiceSettings(), 1, "owner")
+        audit.assert_any_call("VOZ · abre Spotify", "you")
+        self.assertIn("Rechazo", audit.call_args.args[0])
+        service.submit.assert_not_called()

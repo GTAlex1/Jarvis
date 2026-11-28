@@ -31,3 +31,7 @@ En rc.4 «arriba» tomaba como referencia la ventana. Si Discord estaba en el mo
 El FAQ oficial de Riot confirma que los accesos de escritorio abren primero la ficha del juego y requieren pulsar **Jugar**. La ruta registrada de producto sigue usando Riot Client y comunica desde el primer mensaje la intervención necesaria. Para HoYoPlay se conserva la entrada de escritorio del producto que haya creado el cliente; JARVIS verifica que no haya cambiado a una entrada genérica desde la indexación. Si solo hay acceso genérico se indica «Jugar» desde el primer mensaje. El proceso real del juego, no el cliente, es la comprobación del arranque. No se encontró una vía documentada y verificada que permita omitir esos pasos en el equipo de pruebas.
 
 Fuentes: [Riot Client FAQ](https://support.riotgames.com/en-us/riot/client/riot-client-faq), [ayuda de HoYoPlay](https://support.hoyoverse.com/hc/en-us/articles/52362516439577-What-should-I-do-if-I-encounter-issues-with-the-HoYoPlay-launcher).
+
+## Historial y diagnóstico
+
+La sesión muestra la voz original, texto normalizado cuando difiere, cada intención detectada, candidatos y destino confirmado. Una negación o petición compuesta genera un resultado sin ejecución; se indica el rechazo de verbos ambiguos. El seguimiento distingue un arranque verificado de una solicitud al cliente. El diagnóstico exportable conserva etapas y categorías sin transcripciones, grabaciones ni firmas biométricas.

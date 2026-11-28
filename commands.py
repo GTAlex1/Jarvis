@@ -248,6 +248,27 @@ def parse(command):
     return None
 
 
+
+INTENT_LABELS = {
+    "open": "abrir", "close": "cerrar", "place": "mover", "focus": "enfocar",
+    "restore": "restaurar", "minimize": "minimizar", "prohibit": "prohibición",
+    "cancel_order": "cancelar", "system": "operación de Windows",
+}
+
+
+def intent_labels(command):
+    from command_language import normalize_order
+
+    text = normalize_order(command)
+    parts = compound_clauses(text) or (text,)
+    labels = []
+    for part in parts:
+        if intent := parse(part):
+            labels.append(INTENT_LABELS.get(intent[0], intent[0]))
+        elif explicit_clause(part):
+            labels.append("acción incompleta")
+    return tuple(labels)
+
 def rectangle(bounds, position, size):
     left, top, right, bottom = bounds
     mid_x, mid_y = left + (right-left)//2, top + (bottom-top)//2
