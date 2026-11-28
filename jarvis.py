@@ -18,7 +18,7 @@ from windows_instances import WindowsInstances
 from windows_visibility import WindowsVisibility
 from windows_actions import window_denied
 from windows_monitors import DisplayMetadata
-from monitors import Display, select_display
+from monitors import Display, covers_work_area, reference_screen, select_display
 from permissions import ALLOW, BLOCK, classify
 from voice_context import ContextOrder, ContextTitle, TARGET_ACTIONS
 from voice_authorization import ExitAction, LocalApproval, PowerAction, RejectedAction
@@ -191,6 +191,7 @@ class Desktop:
             "ShowWindow": ([w.HWND, c.c_int], w.BOOL),
             "SetWindowPos": ([w.HWND, w.HWND, c.c_int, c.c_int, c.c_int, c.c_int, w.UINT], w.BOOL),
             "GetWindowRect": ([w.HWND, c.POINTER(w.RECT)], w.BOOL),
+            "GetDpiForWindow": ([w.HWND], w.UINT),
         }
         for name, (args, result) in signatures.items():
             function = getattr(self.api, name)
@@ -506,7 +507,7 @@ class Desktop:
             named = isinstance(screen, tuple) and screen[0] == "alias"
             displays, handles = self.displays(with_metadata=named)
             current = handles.get(self.display_metadata.monitor_for_window(handle, 2))
-            display = select_display(displays, screen, None if screen == 0 else current,
+            display = select_display(displays, screen, reference_screen(screen, current),
                                      display_aliases() if named else None)
             screens = {number: (item.work, item.primary) for number, item in displays.items()}
             screen = display.number if display else None
@@ -515,7 +516,7 @@ class Desktop:
             if screen in (None, 0):
                 screen = next((number for number, (_, primary) in screens.items() if primary), None)
         if screen not in screens:
-            return "No encontré esa pantalla. Escribe «pantallas» para ver las disponibles."
+            return "No encontré una pantalla que coincida con la posición solicitada. Escribe «pantallas» para ver la distribución."
         name = self.window_label((handle, name, _))
         was_maximized = self.api.IsZoomed(handle)
         if was_maximized or self.api.IsIconic(handle):
@@ -526,18 +527,22 @@ class Desktop:
         target = rectangle(screens[screen][0], position, (old.right-old.left, old.bottom-old.top))
         if not self.api.SetWindowPos(handle, None, *target, 0x0014):
             raise c.WinError(c.get_last_error())
-        if position == "full" or (position == "monitor" and was_maximized):
+        maximize = position == "full" or (position == "monitor" and was_maximized)
+        if maximize:
             self.api.ShowWindow(handle, 3)
-            if self.api.IsZoomed(handle):
-                return f"Maximicé «{name}» en la pantalla {screen}."
-            return f"«{name}» no admitió maximizarse en la pantalla {screen}."
         actual = w.RECT()
         if not self.api.GetWindowRect(handle, c.byref(actual)):
             raise c.WinError(c.get_last_error())
         measured = (actual.left, actual.top, actual.right-actual.left, actual.bottom-actual.top)
+        if maximize:
+            bounds = (actual.left, actual.top, actual.right, actual.bottom)
+            dpi = self.api.GetDpiForWindow(handle) if hasattr(self, "display_metadata") else 96
+            if self.api.IsZoomed(handle) and covers_work_area(bounds, screens[screen][0], max(12, dpi // 8)):
+                return f"Maximicé «{name}» en la pantalla {screen}."
+            return f"No confirmé la maximización de «{name}» en la pantalla {screen}. Rectángulo observado {measured}."
         if measured != target:
             return f"Moví «{name}», pero su tamaño o posición quedó en {measured} frente al área solicitada {target}."
-        return f"Coloqué «{name}» en la pantalla {screen}."
+        return f"Coloqué «{name}» en la pantalla {screen}, en {measured}."
 
     def system_action(self, action):
         if action == "lock":

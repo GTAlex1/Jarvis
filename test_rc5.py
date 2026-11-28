@@ -86,3 +86,22 @@ class PlaybackSecurityTest(unittest.TestCase):
         self.assertFalse(needs_clean_turn(words, True, True, True))
         self.assertFalse(needs_clean_turn(words, False, False, True))
         self.assertEqual(SecurityPolicy("Libertad", False).method("power"), BUTTON)
+
+
+class MonitorFrameTest(unittest.TestCase):
+    def test_relative_to_primary_and_region_of_current_display(self):
+        from monitors import Display, reference_screen, select_display
+
+        positions = {2: (0, 0, 1920, 1080), 1: (1920, 0, 3840, 1080), 6: (0, -1080, 1920, 0)}
+        displays = {n: Display(n, bounds, bounds, n == 2) for n, bounds in positions.items()}
+        for text in ("Mueve Discord al monitor de arriba", "Mueve Discord al monitor físicamente situado encima"):
+            intent = parse(text)
+            self.assertEqual(intent, ("place", "discord", "monitor", ("relative", "top")))
+            selector = intent[-1]
+            self.assertEqual(select_display(displays, selector, reference_screen(selector, 1)).number, 6)
+        top = parse("Coloca Discord en la mitad superior del monitor actual")
+        self.assertEqual(top, ("place", "discord", "top", ("current", "")))
+        self.assertEqual(select_display(displays, top[-1], 1).number, 1)
+        explicit = parse("Mueve Discord al monitor de arriba del monitor actual")[-1]
+        self.assertEqual(explicit, ("relative_current", "top"))
+        self.assertIsNone(select_display(displays, explicit, reference_screen(explicit, 1)))

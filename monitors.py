@@ -1,6 +1,5 @@
 """Names and geometric relations for a logical desktop."""
 from dataclasses import dataclass
-from math import hypot
 
 from commands import clean
 
@@ -28,7 +27,9 @@ def centre(bounds):
 def select_display(displays, selector, current=None, aliases=None):
     if type(selector) is int and selector > 0:
         return displays.get(selector)
-    if selector in (None, 0):
+    if selector in (None, 0) or selector == ("current", ""):
+        if selector == ("current", ""):
+            return displays.get(current)
         return displays.get(current) or next((item for item in displays.values() if item.primary), None)
     kind, value = selector
     if kind == "alias":
@@ -42,18 +43,31 @@ def select_display(displays, selector, current=None, aliases=None):
     source = select_display(displays, None, current)
     if source is None:
         return None
-    cx, cy = centre(source.bounds)
     horizontal, sign = {"left": (True, -1), "right": (True, 1),
                         "top": (False, -1), "bottom": (False, 1)}[value]
+    axis = 0 if horizontal else 1
+    cross = 1 - axis
+    bounds = source.bounds
     options = []
     for item in displays.values():
         if item.number == source.number:
             continue
-        x, y = centre(item.bounds)
-        axis, cross = (x - cx, y - cy) if horizontal else (y - cy, x - cx)
-        if axis * sign > 0 and abs(axis) >= abs(cross) * .7:
-            options.append((hypot(axis, cross) + abs(cross), item.number, item))
-    return min(options)[2] if options else None
+        frame = item.bounds
+        gap = frame[axis] - bounds[axis + 2] if sign > 0 else bounds[axis] - frame[axis + 2]
+        overlap = min(frame[cross + 2], bounds[cross + 2]) - max(frame[cross], bounds[cross])
+        if gap >= 0 and overlap > 0:
+            offset = abs(centre(frame)[cross] - centre(bounds)[cross])
+            options.append((gap, -overlap, offset, item.number, item))
+    return min(options)[-1] if options else None
+
+
+def reference_screen(selector, current):
+    """Unqualified directions refer to the primary monitor; placements stay local."""
+    return None if selector == 0 or isinstance(selector, tuple) and selector[0] == "relative" else current
+
+
+def covers_work_area(actual, work, tolerance):
+    return all(abs(given - wanted) <= tolerance for given, wanted in zip(actual, work))
 
 
 def map_rectangles(displays, width, height, margin=12):

@@ -34,11 +34,13 @@ ORDINAL_SCREENS = {"primera": 1, "primer": 1, "segunda": 2, "segundo": 2,
                    "tercera": 3, "tercer": 3, "cuarta": 4, "cuarto": 4}
 ORDINAL_SCREEN = re.compile(r" (primera|primer|segunda|segundo|tercera|tercer|cuarta|cuarto) (pantalla|monitor)$")
 RELATIVE_SCREEN = re.compile(
-    r" (?:(?:a|en) (?:la |el )?|al |del )?(?:pantalla|monitor) (?:de )?"
-    r"(?:(?:la|el) )?(arriba|abajo|izquierda|derecha|superior|inferior)$"
+    r" (?:(?:a|en) (?:la |el )?|al |del )?(?:pantalla|monitor) "
+    r"(?:(?:fisicamente )?(?:situad[oa]|ubicad[oa]) |de )?"
+    r"(?:(?:la|el) )?(arriba|abajo|izquierda|derecha|superior|inferior|encima|debajo)"
+    r"(?: (del (?:monitor |la pantalla )?actual))?$"
 )
 NAMED_SCREEN = re.compile(r" (?:(?:a|en) (?:la |el )?|al |del )?(?:pantalla|monitor) (.+)$")
-SCREEN = re.compile(r" (?:(?:a|en|de) (?:la |el )?|al |del )?(?:pantalla|monitor) (\d+|principal)$")
+SCREEN = re.compile(r" (?:(?:a|en|de) (?:la |el )?|al |del )?(?:pantalla|monitor) (\d+|principal|actual)$")
 ACTIONS = {
     "abre": "open", "abrir": "open", "inicia": "open",
     "cierra": "close", "cerrar": "close",
@@ -201,13 +203,15 @@ def parse(command):
     if match := SPOKEN_SCREEN.search(value):
         value = value[:match.start(1)] + str(SPOKEN_NUMBERS.index(match[1]) + 1)
     screen = None
-    if match := SCREEN.search(value):
-        screen = 0 if match[1] == "principal" else int(match[1])
-        if match[1] != "principal" and screen < 1:
-            return None
+    if match := RELATIVE_SCREEN.search(value):
+        direction = {"encima": "top", "debajo": "bottom"}.get(match[1]) or POSITIONS[match[1]]
+        screen = ("relative_current" if match[2] else "relative", direction)
         value = value[:match.start()]
-    elif match := RELATIVE_SCREEN.search(value):
-        screen = ("relative", POSITIONS[match[1]])
+    elif match := SCREEN.search(value):
+        key = match[1]
+        screen = 0 if key == "principal" else ("current", "") if key == "actual" else int(key)
+        if key.isdecimal() and screen < 1:
+            return None
         value = value[:match.start()]
     elif match := NAMED_SCREEN.search(value):
         if not value.startswith(tuple(action + " " for action in ACTIONS if action not in {"maximiza", "centra"})) and match[1] != "completa":
