@@ -96,7 +96,11 @@
     },
     "0.6.5-rc.4": {
       "channel": "experimental",
-      "status": "pendiente de validación"
+      "status": "experimental disponible",
+      "published_at": "2026-11-28T22:56:05Z",
+      "issues": [
+        "Validación física de juegos con UAC, monitores, activación y reconocimiento pendiente"
+      ]
     }
   }
 }

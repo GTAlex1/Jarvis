@@ -58,3 +58,7 @@ Una orden con dos acciones identificables se rechaza completa, por escrito o por
 Linux con Python 3.12 y ambos modelos locales: 149 pruebas descubiertas, 133 aprobadas y 16 omitidas por plataforma. La comparación reproducible de PocketSphinx y Vosk obtuvo 8/10 en ambas candidatas; sigue pendiente medir hablantes reales y GPU. [Datos y condiciones](evaluacion-motores.md)
 
 La primera ejecución de Windows pasó 141 pruebas y empaquetado. El banco de actualización falló al importar el código del actualizador rc.3 sin __file__; se ajustó la prueba para reproducir la carga de un módulo real.
+
+La [ejecución definitiva de Windows](https://github.com/GTAlex1/Jarvis/actions/runs/46198778003) superó 141 pruebas y 8 pruebas del ejecutable. Incluye el reemplazo y reinicio desde rc.3, el arranque del ejecutable empaquetado, la restauración por fallo y la comprobación de la huella publicada. [Candidata experimental](https://github.com/GTAlex1/Jarvis/releases/tag/v0.6.5-rc.4)
+
+La segunda lectura opcional devolvió Firefox en un clip sintético aislado. En Linux tardó 27 ms con el modelo cargado; la carga inicial de esa ejecución tardó 1.427 ms. Esta comprobación no estima la precisión física con habla mixta.
