@@ -131,7 +131,7 @@ class ContextualVoice(unittest.TestCase):
         options = neutral.corrected("rock lic", "Rocket League")
         self.assertEqual(neutral.aliases, ())
         self.assertEqual(parse(options.apply("abre rock lic")), ("open", "rocket league"))
-        self.assertEqual(parse(options.apply("no abras rock lic")), None)
+        self.assertEqual(parse(options.apply("no abras rock lic")), ("prohibit", "abriré", "rock lic"))
         with patch("preferences.read_value", return_value='{"enabled": true, "device": "webcam", "language": "en"}'):
             settings = voice_settings()
             self.assertEqual((settings.device, settings.language), ("webcam", "en"))

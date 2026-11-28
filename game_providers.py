@@ -135,12 +135,17 @@ def classify_shortcuts(rows):
             evidence = (*((Identity("aumid", appid),) if appid else ()), *web)
             yield Application(name, "shortcut", Identity("shortcut", path), evidence)
             continue
-        if launcher and (key in GAME_STORES or (args and re.search(
-                r"(?:--launch-product=|--game(?:[= ]|biz)|--exec(?:[= ])|--launch-game|"
-                r"/gameId=|/launchGame=|(?:^| )-launch(?:[= ]))", args, re.I))):
+        product_arguments = re.search(
+            r"(?:--launch-product=|--game(?:[= ]|biz)|--exec(?:[= ])|--launch-game|"
+            r"/gameId=|/launchGame=|(?:^| )-launch(?:[= ]))", args, re.I)
+        if launcher and (product_arguments or (key in GAME_STORES and launcher not in {"riot", "hoyoplay"})):
             note = "Si el cliente muestra la ficha, pulsa Jugar para iniciar el juego." if launcher in {
                 "riot", "hoyoplay", "xbox"} else ""
-            yield game_app(name, launcher, Identity("shortcut", path), note=note)
+            yield game_app(name, launcher, Identity("shortcut", path), note=note, backing=path)
+        elif launcher in {"riot", "hoyoplay"} and key in GAME_STORES:
+            # A generic client link with a game's filename is only a manual route.
+            yield game_app(name, launcher, Identity("provider_client", "shortcut|" + path),
+                           note=f"Selecciona «{name}» y pulsa Jugar en el cliente.")
         elif not launcher or name_key(PureWindowsPath(target).stem) in key or key in {
             "riot client", "ea app", "ubisoft connect", "hoyoplay", "gog galaxy",
             "battle net", "steam", "epic games launcher", "minecraft launcher", "xbox"
@@ -295,24 +300,49 @@ def xbox_games(snapshot):
         yield replace(app, evidence=(Identity("aumid", appid), *app.evidence))
 
 
-def riot_games(program_data, installed):
-    # Riot metadata is used for identification only. Client-created shortcuts
-    # carry the supported game selection, authenticator and anticheat flow.
-    riot = program_data / "Riot Games"
-    metadata = json_metadata(riot / "RiotClientInstalls.json")
-    associated = metadata.get("associated_client", {})
-    roots = associated.keys() if isinstance(associated, dict) else ()
-    names = {"valorant": "VALORANT", "league of legends": "League of Legends"}
-    for value in roots:
-        root = win_path(value)
+RIOT_PRODUCTS = {
+    "valorant": ("VALORANT", "valorant"),
+    "league of legends": ("League of Legends", "league_of_legends"),
+}
+
+
+def riot_installations(program_data):
+    registry = program_data / "Riot Games/RiotClientInstalls.json"
+    associated = json_metadata(registry).get("associated_client", {})
+    if not isinstance(associated, dict):
+        return
+    for folder, client in associated.items():
+        root = win_path(folder)
+        target = existing_exe(client) if isinstance(client, str) else ""
         if not root or not Path(root).is_dir():
             continue
+        if PureWindowsPath(target).name.casefold() != "riotclientservices.exe":
+            target = ""
         parts = {part.casefold() for part in PureWindowsPath(root).parts}
-        for key, name in names.items():
-            if key in parts:
-                yield game_app(name, "riot", Identity("unavailable", root + "|" + name), root,
-                               backing=riot / "RiotClientInstalls.json",
-                               note="Crea un acceso directo del juego desde Riot Client y actualiza el catálogo.")
+        for key in parts.intersection(RIOT_PRODUCTS):
+            name, product = RIOT_PRODUCTS[key]
+            yield name, product, root, target, registry
+
+
+def riot_entry(app, program_data):
+    # A cached path or a spoken string cannot select the executable or flags.
+    client, _, product = app.route.value.partition("|")
+    if app.source != "riot":
+        return None
+    for name, identifier, root, target, _ in riot_installations(program_data):
+        if (target and name_key(app.name) == name_key(name) and product == identifier
+                and PureWindowsPath(client) == PureWindowsPath(target)
+                and Identity("game_root", root) in app.evidence):
+            return target, f"--launch-product={identifier} --launch-patchline=live"
+    return None
+
+
+def riot_games(program_data, installed):
+    for name, product, root, target, registry in riot_installations(program_data):
+        route = Identity("riot_product", f"{target}|{product}") if target else Identity("unavailable", root + "|" + name)
+        note = ("Si Riot Client muestra la ficha, pulsa Jugar." if target else
+                "Usa el acceso de escritorio del juego o selecciona Jugar en Riot Client.")
+        yield game_app(name, "riot", route, root, backing=registry, note=note)
     yield from publisher_games(installed, "riot", r"riot games", r"^riot |vanguard")
 
 
@@ -355,7 +385,7 @@ def game_entries(shell, installed, shortcuts, failed=None):
         games.extend(collect_source(provider, discover, failed))
     # Combine records of a product within the same store, preserving distinct
     # installations and storefronts. Prefer generated links over manual fallbacks.
-    games.sort(key=lambda app: (app.route.kind in {"unavailable", "provider_client"},
+    games.sort(key=lambda app: ({"unavailable": 3, "provider_client": 2, "riot_product": 1}.get(app.route.kind, 0),
                                 app.source in {"steam", "epic"} and not app.route.value.startswith(
                                     ("steam://rungameid/", "com.epicgames.launcher://apps/")),
                                 app.backing.casefold().endswith(".url")))
@@ -365,6 +395,7 @@ def game_entries(shell, installed, shortcuts, failed=None):
         options = merged.setdefault(key, [])
         match = next((i for i, preferred in enumerate(options)
                       if preferred.key == app.key or app.route.kind in {"unavailable", "provider_client"}
+                      or app.route.kind == "riot_product" and preferred.route.kind == "shortcut"
                       or bool(preferred.backing.casefold().endswith(".url")) != bool(app.backing.casefold().endswith(".url"))
                       and preferred.route.kind == app.route.kind == "uri"), None)
         if match is None:

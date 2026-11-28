@@ -37,3 +37,49 @@ class SafetyRegression(unittest.TestCase):
         audio.frames.extend((int(i * .03 * BYTES_PER_SECOND), True) for i in range(40))
         self.assertIsNone(audio.opening(BYTES_PER_SECOND // 2, BYTES_PER_SECOND, False))
         self.assertEqual(audio.opening(BYTES_PER_SECOND // 10, BYTES_PER_SECOND // 2, False), 0)
+
+
+class GameRegression(unittest.TestCase):
+    def test_product_route_uses_only_bound_steam_independent_metadata(self):
+        from dataclasses import replace
+        from pathlib import Path
+        from unittest.mock import patch
+        from game_providers import riot_entry, riot_games
+
+        client = r"D:\Apps\Riot Client\RiotClientServices.exe"
+        path = r"F:\Games\VALORANT\live"
+        with (patch("game_providers.json_metadata", return_value={"associated_client": {path: client}}),
+              patch("game_providers.existing_exe", side_effect=lambda value: value),
+              patch("game_providers.Path.is_dir", return_value=True)):
+            app, = riot_games(Path("."), ())
+            self.assertEqual(riot_entry(app, Path(".")), (client, "--launch-product=valorant --launch-patchline=live"))
+            self.assertIsNone(riot_entry(replace(app, name="League of Legends"), Path(".")))
+            self.assertIsNone(riot_entry(replace(app, source="hoyoplay"), Path(".")))
+
+    def test_generic_hoyoplay_shortcut_only_offers_manual_route(self):
+        from unittest.mock import patch
+        from game_providers import classify_shortcuts
+
+        link = {"Name": "Honkai Star Rail", "Path": r"D:\Menu\Honkai Star Rail.lnk",
+                "Target": r"F:\Games\HoYoPlay\hyp.exe"}
+        with patch("game_providers.existing_exe", side_effect=lambda value: value):
+            distinct, = classify_shortcuts([dict(link, Arguments="--gamebiz=hkrpg_global")])
+            generic, = classify_shortcuts([link])
+        self.assertEqual(distinct.route.kind, "shortcut")
+        self.assertEqual(generic.route.kind, "provider_client")
+
+    def test_existing_client_is_observed_without_sending_another_request(self):
+        from app_catalog import Application, Identity
+        from app_launch import LaunchMonitor, Running
+
+        game = Application("A game", "hoyoplay", Identity("provider_client", "file|X"), game=True,
+                           note="Selecciona el juego y pulsa Jugar.")
+        client = Running(1, r"F:\Games\HoYoPlay\hyp.exe", window=4)
+        launch = Mock()
+        monitor = LaunchMonitor(lambda: (client,), launch, Mock())
+        try:
+            self.assertIn("cliente ya está abierto", monitor.submit(game))
+            self.assertIn("Ya estoy comprobando", monitor.submit(game))
+            launch.assert_not_called()
+        finally:
+            monitor.close()

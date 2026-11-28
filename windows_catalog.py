@@ -224,7 +224,7 @@ def provider_client(app):
     from game_providers import LAUNCHERS
 
     kind, _, value = app.route.value.partition("|")
-    if app.source != "hoyoplay" or kind not in {"file", "appsfolder", "shortcut"}:
+    if app.source not in {"hoyoplay", "riot"} or kind not in {"file", "appsfolder", "shortcut"}:
         return None
     if kind == "file" and LAUNCHERS.get(PureWindowsPath(value).stem.casefold()) != app.source:
         return None
@@ -245,6 +245,9 @@ def valid_route(app):
         return False
     if route.kind == "unavailable":
         return bool(roots)
+    if route.kind == "riot_product":
+        from game_providers import riot_entry
+        return riot_entry(app, Path(os.environ.get("PROGRAMDATA") or Path.home())) is not None
     if route.kind == "file":
         return bool(existing_exe(route.value))
     if route.kind == "shortcut":
@@ -263,11 +266,17 @@ def valid_route(app):
 def start_application(app):
     if not valid_route(app):
         raise OSError("La ruta de la aplicación ya no está disponible o no es compatible.")
-    from game_providers import read_shortcut_url
+    from game_providers import read_shortcut_url, riot_entry
 
     route = app.route
     if route.kind == "provider_client":
         return start_application(provider_client(app))
+    if route.kind == "riot_product":
+        entry = riot_entry(app, Path(os.environ.get("PROGRAMDATA") or Path.home()))
+        if entry is None:
+            raise OSError("La instalación de Riot cambió. Actualiza el catálogo.")
+        target, arguments = entry
+        return os.startfile(target, arguments=arguments, cwd=str(PureWindowsPath(target).parent), show_cmd=4)
     if route.kind == "uri" and app.backing and app.backing.casefold().endswith(".url"):
         if read_shortcut_url(Path(app.backing)) != route.value:
             raise OSError("El acceso directo cambió. Actualiza el catálogo y vuelve a intentarlo.")

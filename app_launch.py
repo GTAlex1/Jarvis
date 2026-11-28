@@ -122,9 +122,11 @@ class LaunchMonitor:
     def submit(self, app):
         if app.route.kind == "unavailable":
             return launch_verified(app, self.observe, self.launch).message
+        from game_providers import LAUNCHERS
         try:
-            before = frozenset(item for item in self.observe() if matches_identity(app, item)
-                               and (not app.game or item.window))
+            instances = tuple(self.observe())
+            matching = tuple(item for item in instances if matches_identity(app, item))
+            before = frozenset(item for item in matching if not app.game or item.window)
         except OSError:
             # Verification is best effort. With no baseline, don't claim a new launch.
             self.launch(app)
@@ -134,9 +136,20 @@ class LaunchMonitor:
                 return f"Ya estoy comprobando el arranque de «{app.name}»."
             if len(self.pending) >= 16:
                 return "Hay demasiados arranques comprobándose. Espera unos segundos y vuelve a intentarlo."
-            self.launch(app)
-            self.pending[app.key] = PendingLaunch(app, before, self.clock() + (45 if app.game else 8))
+            if app.game and before:
+                return f"«{app.name}» ya está abierto."
+            same_client = app.route.kind == "provider_client" and any(
+                item.window and LAUNCHERS.get(PureWindowsPath(item.executable).stem.casefold()) == app.source
+                for item in instances
+            )
+            if not same_client and not (app.game and matching):
+                self.launch(app)
+            self.pending[app.key] = PendingLaunch(app, before, self.clock() + (60 if app.game else 8))
             self.condition.notify()
+        if same_client:
+            return f"El cliente ya está abierto. {app.note} Comprobaré «{app.name}» en segundo plano."
+        if app.game and matching:
+            return f"El proceso de «{app.name}» ya está iniciándose. Comprobaré su ventana."
         if app.game and app.note:
             return f"Solicité abrir «{app.name}». {app.note} Comprobaré el arranque en segundo plano."
         return f"Solicité abrir «{app.name}». Comprobaré el arranque en segundo plano."
