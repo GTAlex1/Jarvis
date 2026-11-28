@@ -121,7 +121,8 @@ class SpeakerSecurityTest(unittest.TestCase):
 
         capture.read.side_effect = read
         detector = Mock(feed=Mock(return_value=b"tail"), activation=bytes(1600))
-        decoder = Mock(feed=Mock(return_value=Transcript("abre spotify", 0.99)))
+        decoder = Mock(feed=Mock(return_value=Transcript("abre spotify", 0.99, words=(
+            ("abre", 0.0, 0.1, 0.99), ("spotify", 0.1, 0.2, 0.99)))))
         with (patch.object(service, "recognize", return_value=decoder),
               patch.object(service, "sample", return_value=Reading(None, sample=SAMPLE)) as verify,
               patch.object(service, "play", return_value=("", False)),

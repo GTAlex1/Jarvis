@@ -17,6 +17,8 @@ class Transcript:
     confidence: float
     speaker: VoiceSample | None = None
     words: tuple = ()
+    recovered: bool = False
+    original: str = ""
 
     @property
     def understood(self):
@@ -244,7 +246,7 @@ class Conversation:
                 return primary
             words = tuple((word, max(0, start - offset), max(0, end - offset), conf)
                           for word, start, end, conf in revision.words)
-            return replace(revision, words=words)
+            return replace(revision, words=words, recovered=True, original=primary.text if primary else "")
         return primary
 
     def command_text(self, transcript):

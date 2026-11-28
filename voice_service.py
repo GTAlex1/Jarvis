@@ -13,6 +13,7 @@ from commands import CANCEL_ORDERS, POWER_PROHIBITIONS, WAKE_WORD, clean, parse
 from command_language import normalize_order
 from permissions import CATEGORIES, classify
 from voice_adaptation import Adaptation
+from voice_intent import OPPOSITES, alternative_transcripts, contradictory, verb_evidence
 from voice_context import ContextOrder, TARGET_ACTIONS, foreign_name_hypotheses, hypotheses, target_audio
 import english_voice
 from call_audio import PlaybackActivity, contaminated
@@ -631,6 +632,20 @@ class VoiceService:
             return Turn(speech="No he entendido la orden.", accepted=False)
         text = self.adaptation.apply(normalize_order(transcript.text))
         intent = parse(text)
+        if intent and intent[0] in OPPOSITES:
+            score = verb_evidence(transcript, intent[0])
+            conflict = False
+            if 0.80 <= score < 0.95 and audio:
+                try:
+                    conflict = contradictory(intent, alternative_transcripts(self.command_model(), audio))
+                except ERRORS:
+                    LOG.info("reconocimiento: revisión del verbo no disponible")
+                    conflict = True
+            if score < 0.80 or conflict:
+                dialogue.clear()
+                self.trace("intención", "verbo_ambiguo")
+                return Turn(speech="No distinguí si quieres abrir o cerrar. Di Jarvis y repite la acción completa.",
+                            end=True, accepted=False)
         if intent and CATEGORIES.get(classify(intent), CATEGORIES["security"]).risk in {"alto", "crítico"}:
             if transcript.confidence < 0.78 or any(word[3] < 0.55 for word in transcript.words):
                 self.trace("intención", "riesgo_con_confianza_insuficiente")

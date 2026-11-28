@@ -3,6 +3,7 @@ import re
 import unicodedata
 
 from wake_word import WAKE_WORD
+from intent_words import colloquial_verb
 WAKE_PREFIX = re.compile(r"^(?:oye )?" + re.escape(WAKE_WORD.casefold()) + r"[, ]+")
 
 
@@ -107,7 +108,7 @@ PROHIBITION = re.compile(
     r"restaures?|enfoques?|bloquees?|captures?) (?:me )?(.+)$"
 )
 POWER_PROHIBITIONS = {"reiniciaré", "apagaré"}
-CANCEL_ORDERS = {"no hagas eso", "no lo hagas", "cancela la orden anterior",
+CANCEL_ORDERS = {"cancela", "no hagas eso", "no lo hagas", "dejalo", "cancela la orden anterior",
                  "cancela la ultima orden", "cancela la accion pendiente"}
 NEGATIVE_VERBS = {
     "cierr": "cerraré", "cerr": "cerraré", "quit": "cerraré", "abr": "abriré",
@@ -123,6 +124,11 @@ def prohibition(text):
     match = PROHIBITION.fullmatch(text)
     if match:
         verb, argument = match.groups()
+        # An isolated clitic before a named target can be a Vosk segmentation
+        # error. It is used only for the no-effect prohibition response.
+        argument = re.sub(r"^(?:se|me|le) (?=\S)", "", argument)
+        if (clauses := compound_clauses(text)) and (first := PROHIBITION.fullmatch(clauses[0])):
+            argument = re.sub(r"^(?:se|me|le) (?=\S)", "", first[2])
         stem = re.sub(r"(?:ar|ir|es?|as?)$", "", verb)
         verb = NEGATIVE_VERBS.get(stem, verb)
         return "prohibit", verb, target_name(argument)
@@ -133,25 +139,39 @@ def prohibition(text):
 
 
 
-SECOND_ACTION = re.compile(
-    r"(?:(?:,|;)\s*(?:(?:y|and) )?| (?:y|and|pero) )(?:(?:luego|despues|then) )?"
-    r"(?:no )?(?:abre|abras|abrir|abreme|cierra|cierres|cerrar|cierrame|quita|quites|quitame|"
-    r"minimiza|maximiza|restaura|enfoca|mueve|pon|reinicia|reinicies|apaga|apagues|bloquea|"
-    r"open|launch|close|move|minimize|maximize|restart|lock)\s+\S"
+CLAUSE_SEPARATOR = re.compile(
+    r"(?:(?:,|;)\s*(?:(?:y|and|pero)\s+)?|\s+(?:y|and|pero|o)\s+)(?:(?:luego|despues|then)\s+)?"
 )
 
 
+def explicit_clause(text):
+    text = re.sub(r"^(?:(?:no|nunca|me) )+", "", text.strip())
+    if text in SYSTEM_COMMANDS:
+        return True
+    verb = colloquial_verb(text.partition(" ")[0])
+    return verb in ACTIONS or verb in {"mueve", "pon", "reinicia", "apaga", "bloquea",
+                                      "move", "put", "restart", "lock", "cancela"}
+
+
+def compound_clauses(text):
+    if text in SYSTEM_COMMANDS or not explicit_clause(text):
+        return ()
+    cuts = [match for match in CLAUSE_SEPARATOR.finditer(text) if explicit_clause(text[match.end():])]
+    if not cuts:
+        return ()
+    starts, ends = [0, *(m.end() for m in cuts)], [*(m.start() for m in cuts), len(text)]
+    return tuple(text[a:b].strip() for a, b in zip(starts, ends))
+
+
 def compound_order(text):
-    if not SECOND_ACTION.search(text):
-        return False
-    word = text.partition(" ")[0]
-    return word in ACTIONS or word in {
-        "quitame", "quita", "pon", "ponme", "abreme", "cierrame", "mueve", "mueveme", "reinicia",
-        "apaga", "reiniciame", "bloquea", "move", "put", "restart", "lock",
-    }
+    return bool(compound_clauses(text))
+
 
 def parse(command):
-    value = clean(command)
+    from command_language import normalize_order
+    value = normalize_order(command)
+    if not value:
+        return None
     if negation := prohibition(value):
         return negation
     english = ENGLISH_REQUEST.sub("", value)

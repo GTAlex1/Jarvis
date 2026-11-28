@@ -1,0 +1,42 @@
+"""Regressions from the owner's rc.4 validation."""
+import unittest
+from unittest.mock import Mock, patch
+
+from commands import parse
+from dialogue import Dialogue
+from jarvis import execute
+from preferences import VoiceSettings
+from voice_recognition import Transcript
+from voice_service import VoiceService
+
+
+class SemanticReliability(unittest.TestCase):
+    def test_compound_written_and_decoded_are_never_executed(self):
+        desktop = Mock()
+        orders = ("Abre la calculadora y cierre Spotify", "Ábreme Chrome y ciérrame Firefox",
+                  "Cierra Spotify y abre", "Abre Spotify o cierra Discord", "Por favor, abre calculadora y cierre Spotify")
+        for order in orders:
+            self.assertEqual(parse(order), ("compound",), order)
+            self.assertIn("cada una por separado", execute(desktop, order))
+        self.assertEqual(desktop.mock_calls, [])
+        self.assertEqual(parse("abre Ratchet y Clank"), ("open", "ratchet y clank"))
+        self.assertEqual(parse("silencia o activa el sonido"), ("system", "mute"))
+
+    def test_shared_variants_and_negation_keep_the_operator(self):
+        for word in ("cierra", "cierre", "cerrar", "cerrá", "ciérrame", "quítame"):
+            self.assertEqual(parse(f"{word} Spotify"), ("close", "spotify"))
+        for word in ("abre", "ábreme", "abrir"):
+            self.assertEqual(parse(f"{word} Spotify"), ("open", "spotify"))
+        self.assertEqual(parse("No cierre se Spotify"), ("prohibit", "cerraré", "spotify"))
+        self.assertEqual(parse("Déjalo"), ("cancel_order",))
+
+    def test_strong_target_cannot_override_weak_or_contradictory_verb(self):
+        service = VoiceService(Mock(), Mock(), Mock())
+        for score, alternative in ((0.55, "abre spotify"), (0.90, "cierra spotify"),
+                                   (0.90, "no abras spotify")):
+            transcript = Transcript("abre spotify", 0.91, words=(("abre", 0, 0.4, score),
+                                                                ("spotify", 0.4, 1.2, 1.0)))
+            with patch("voice_service.alternative_transcripts", return_value=(alternative,)), patch.object(service, "command_model"):
+                turn = service.interpret(transcript, Dialogue(), VoiceSettings(), 0, "owner", b"pcm")
+            self.assertIn("abrir o cerrar", turn.speech)
+            service.submit.assert_not_called()

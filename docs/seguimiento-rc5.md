@@ -1,0 +1,9 @@
+# Seguimiento de JARVIS 0.6.5-rc.5
+
+Base: rc.4 en la rama de desarrollo. El propietario registró 6 comprobaciones correctas, 6 parciales, 6 fallidas y 1 pendiente. Funcionaron actualización, persistencia, UAC de HoYoPlay, algunas variantes, alias de pantallas y negaciones básicas. Quedaron fallos de lanzamiento directo, nombres extranjeros, regiones y monitores relativos. Las activaciones, Discord, seguridad acústica, órdenes compuestas e historial tuvieron resultados parciales, al igual que la comprobación conjunta de Epic, Steam y PWA. Sigue pendiente comparar ventanas gestionables con Alt+Tab.
+
+## Semántica y seguridad del verbo
+
+La lista de verbos secundarios de rc.4 omitía «cierre». El segundo fragmento llegaba al catálogo como parte del nombre de la aplicación. La versión nueva comparte el léxico entre la normalización y la detección de límites de cláusula, tanto por voz como por teclado. Detecta peticiones compuestas completas o con una segunda acción incompleta y no ejecuta ninguna. Una negación mantiene el veto. Al responder, una segmentación como «No cierre se Spotify» omite el clítico espurio sin ejecutar ni alterar Spotify.
+
+Vosk entrega confianza por palabra. Antes se usaba solo la media de la frase para estas acciones. Ahora se evalúa el verbo de apertura o cierre por separado. Si la evidencia es insuficiente, se pide una orden explícita nueva; un «sí» no concede permiso. En una banda intermedia se revisan también hipótesis alternativas sobre el audio en memoria, antes de resolver el nombre. Una alternativa contradictoria o una recuperación por gramática restringida no autoriza abrir o cerrar.
