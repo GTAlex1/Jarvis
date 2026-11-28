@@ -82,3 +82,43 @@ def hypotheses(model, pcm, action, query, names, language="es"):
     alternatives = json.loads(result).get("alternatives", [])
     return tuple(dict.fromkeys(choices[item["text"]] for item in alternatives
                                if item.get("text") in choices and item.get("confidence", 0) > 0))
+
+
+def target_audio(transcript, query, pcm):
+    """Use word timestamps to isolate the name after the recognized verb."""
+    from wake_word import RATE, SAMPLE_BYTES
+
+    query = simplify(query).split()
+    words = transcript.words
+    keys = [simplify(word[0]) for word in words]
+    for start in range(1, len(keys) - len(query) + 1):
+        if query and keys[start:start + len(query)] == query:
+            first, last = words[start][1], words[start + len(query) - 1][2]
+            first = max(first - 0.04, words[start - 1][2])
+            if 0.12 <= last - first <= 3.0:
+                lo = round(first * RATE) * SAMPLE_BYTES
+                hi = round((last + 0.10) * RATE) * SAMPLE_BYTES
+                return pcm[lo:hi]
+    return b""
+
+
+def foreign_name_hypotheses(model, pcm, query, names):
+    """A second acoustic model can suggest names but cannot propose actions."""
+    from vosk import KaldiRecognizer
+    from wake_word import RATE, SAMPLE_BYTES
+
+    choices = {}
+    for name in sorted(set(names), key=lambda name: (-contextual_score(query, name), name))[:12]:
+        if contextual_score(query, name) < 0.57:
+            continue
+        phrase = " ".join(re.findall(r"[a-z0-9]+", simplify(name)))
+        if phrase and all(model.vosk_model_find_word(word) >= 0 for word in phrase.split()):
+            choices[phrase] = name
+    if not pcm or not choices:
+        return ()
+    decoder = KaldiRecognizer(model, RATE, json.dumps([*choices, "[unk]"]))
+    decoder.SetMaxAlternatives(2)
+    completed = decoder.AcceptWaveform(pcm + bytes(RATE * SAMPLE_BYTES // 5))
+    result = decoder.Result() if completed else decoder.FinalResult()
+    return tuple(dict.fromkeys(choices[item["text"]] for item in json.loads(result).get("alternatives", [])
+                               if item.get("text") in choices))

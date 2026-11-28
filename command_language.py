@@ -9,7 +9,7 @@ from commands import WAKE_PREFIX, prohibition, target_name
 # resulting form belongs to a known verb.
 VERBS = {
     "abre": ("abre", "abrir", "abrire", "abrase", "arranca", "arrancar", "iniciar", "inicia", "ejecuta", "ejecutar"),
-    "cierra": ("cierra", "cerra", "cerrar", "cerrare", "cierre", "cierres", "quita", "quitar"),
+    "cierra": ("cierra", "cerra", "cerrar", "cerrare", "cierre", "cierres", "quita", "quitar", "quite", "quites"),
     "minimiza": ("minimiza", "minimizar", "minimizare", "minimice"),
     "maximiza": ("maximiza", "maximizar", "maximizare", "maximice"),
     "restaura": ("restaura", "restaurar", "restaurare", "restaure"),
@@ -21,7 +21,13 @@ VERBS = {
     "apaga": ("apaga", "apagar", "apague", "apagare"),
 }
 VARIANTS = {form: verb for verb, forms in VERBS.items() for form in forms}
-CLITIC = re.compile(r"(?:melo|mela|melos|melas|me|nos|lo|la)$")
+CLITIC = re.compile(r"(?:melo|mela|melos|melas|me|nos|los|las|lo|la)$")
+
+
+def colloquial_verb(word):
+    root = CLITIC.sub("", word)
+    return (VARIANTS.get(word) or VARIANTS.get(root)
+            or VARIANTS.get(CLITIC.sub("", word.removesuffix("s"))) or word)
 UNSAFE = re.compile(r"\b(?:no|nunca|jamas|excepto|quizas|cuando|si acaso|a lo mejor|y luego|"
                     r"imagina|supongamos|dijiste|dijo|dije|dice|dicen|dile|digan|decir|por ejemplo|"
                     r"podria|deberia|deberias|habria|en caso de|voy a|iba a)\b")
@@ -55,7 +61,7 @@ def normalize_order(text):
     text = REQUEST.sub("", text)
     text = re.sub(r"[, ]+por favor$|[, ]+porfa$", "", text).strip()
     word, separator, target = text.partition(" ")
-    base = VARIANTS.get(word) or VARIANTS.get(CLITIC.sub("", word), word)
+    base = colloquial_verb(word)
     if base == "pon":
         base = "mueve" if PLACEMENT.search(target) else "abre"
     if base in {"reinicia", "apaga"}:
@@ -76,7 +82,9 @@ def normalize_order(text):
 def phonetic_key(text):
     text = simplify(text)
     for pattern, replacement in (
-        (r"league\b|leag\b", "lig"), (r"ck|qu", "k"), (r"ph", "f"),
+        (r"league\b|leag\b", "lig"), (r"\b(?:gueim|game)(?=s?\b)", "geim"),
+        (r"ge(?=n)|je(?=n)", "xe"), (r"g[ui](?=e)", "g"),
+        (r"ck|qu", "k"), (r"ph", "f"),
         (r"sh|ch", "x"), (r"ce|ci", "s"), (r"c", "k"), (r"z", "s"),
         (r"v", "b"), (r"h", ""), (r"y", "i"), (r"ee|ea", "i"), (r"ght", "t"),
         (r"\bes(?=p[ot])", "s"), (r"w", "u"), (r"r{2,}", "r"),

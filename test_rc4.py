@@ -102,3 +102,30 @@ class PrivilegesRegression(unittest.TestCase):
         self.assertEqual(result.reason, "acceso_denegado")
         self.assertIn("permisos elevados", str(result))
         desktop.api.PostMessageW.assert_called_once()
+
+
+class SpokenTargetRegression(unittest.TestCase):
+    def test_colloquial_forms_preserve_the_same_intent(self):
+        for phrase in ("Quítame Spotify", "Quítame el Spotify", "Quitames Spotify", "Quitame Spotify"):
+            self.assertEqual(parse(normalize_order(phrase)), ("close", "spotify"))
+
+    def test_isolated_audio_uses_target_timestamp_and_never_the_verb(self):
+        from voice_context import target_audio
+        from voice_recognition import Transcript
+
+        pcm = b"\x00\x00" * 8000 + b"\xff\xff" * 16000
+        utterance = Transcript("abre rocket lic", .80, words=(("abre", .05, .50, .95),
+                               ("rocket", .50, .78, .70), ("lic", .79, 1.15, .75)))
+        self.assertTrue(target_audio(utterance, "rocket lic", pcm))
+        self.assertNotIn(b"\x00", target_audio(utterance, "rocket lic", pcm))
+        self.assertEqual(target_audio(utterance, "otra aplicación", pcm), b"")
+
+    def test_acoustic_hint_only_selects_a_candidate_for_confirmation(self):
+        from app_catalog import Application, Identity, labels, resolve
+        from voice_context import ContextTitle
+
+        game = Application("Epic Games", "shortcut", Identity("shortcut", "app"))
+        result, approximate = resolve(ContextTitle("epic gueims", ("Epic Games",)), [game], labels)
+        self.assertEqual(result, (game,))
+        self.assertTrue(approximate)
+        self.assertFalse(resolve(ContextTitle("discord", ("Epic Games",)), [game], labels)[0])

@@ -13,7 +13,7 @@ from commands import CANCEL_ORDERS, WAKE_WORD, clean, parse
 from command_language import normalize_order
 from permissions import CATEGORIES, classify
 from voice_adaptation import Adaptation
-from voice_context import ContextOrder, TARGET_ACTIONS, hypotheses
+from voice_context import ContextOrder, TARGET_ACTIONS, foreign_name_hypotheses, hypotheses, target_audio
 import english_voice
 from call_audio import PlaybackActivity, contaminated
 from windows_audio import playback_meter
@@ -190,6 +190,14 @@ class VoiceService:
             self.model_used = monotonic()
             return self.english
         return self.speech_model()
+
+    def foreign_names(self, clip, query, names):
+        if not clip or not english_voice.installed():
+            return ()
+        if self.english is None:
+            self.english = english_voice.load()
+        self.model_used = monotonic()
+        return foreign_name_hypotheses(self.english, clip, query, names)
 
     def recognize(self):
         return SpanishRecognizer(self.command_model())
@@ -558,7 +566,7 @@ class VoiceService:
                 else:
                     owner = speaker
                     self.notify("processing")
-                    turn = self.interpret(transcript, dialogue, settings, now, speaker, audio)
+                    turn = self.interpret(transcript, dialogue, settings, now, speaker, bytes(exchange.audio))
             else:
                 owner = UNVERIFIED
                 self.trace("hablante", "verificación_desactivada_por_usuario")
@@ -638,6 +646,9 @@ class VoiceService:
                 if names and audio and not any(clean(name) == folded for name in names):
                     try:
                         hints = hypotheses(self.command_model(), audio, intent[0], intent[1], names, settings.language)
+                        if settings.language == "es" and intent[0] == "open":
+                            clip = target_audio(transcript, intent[1], audio)
+                            hints = (*hints, *self.foreign_names(clip, intent[1], names))
                     except ERRORS:
                         LOG.info("reconocimiento: segunda hipótesis contextual no disponible")
             turn = replace(turn, command=ContextOrder(turn.command, hints, transcript.text))

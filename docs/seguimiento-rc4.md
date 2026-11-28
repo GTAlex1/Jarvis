@@ -20,3 +20,9 @@ Punto de partida: rc.3 publicada y revisión documental posterior en la rama de 
 - Windows documenta el error 5 al bloquear WM_CLOSE por UIPI. En la RC4 se consulta el token del propietario de la ventana si es legible y se diferencia elevación confirmada de permisos desconocidos. La elevación física de esa instancia de HoYoPlay sigue pendiente de medir.
 - Los juegos piden apertura sin activación a Windows. Es una preferencia que el proveedor puede ignorar. Un diálogo UAC o una pantalla de autenticación requiere intervención del usuario. Se informa si Windows deniega el acceso o se cancela el consentimiento.
 - Se evaluó un ejecutor elevado de uso puntual. Por ahora el cierre manual desde la aplicación elevada cubre el caso sin introducir un proceso adicional ni una vía de elevación por voz.
+
+## Órdenes naturales y nombres extranjeros
+
+- La interpretación ya reconocía «quítame» si llegaba bien transcrito. Se cubren formas coloquiales cercanas sin convertir sustantivos de aplicación en verbos. No se determinó cómo se transcribió el fallo físico.
+- Las gramáticas dinámicas de Vosk no añaden palabras fuera de su diccionario acústico. Si ya está instalado el modelo inglés local, una segunda lectura de la parte pronunciada como nombre puede añadir candidatos para «abre» en español. Se usa únicamente con una intención inequívoca, aplica un mínimo de similitud acústico-textual y obliga a confirmar coincidencias aproximadas. Si falta el modelo o los tiempos de palabra, sigue funcionando la resolución española.
+- Se mantiene el motor base que dio mejor resultado en rc.3. Falta repetir con hablantes reales, acento andaluz y la RX 7700 XT.
