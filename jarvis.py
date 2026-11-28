@@ -15,6 +15,7 @@ from lifecycle import LifecycleMonitor, product_owner
 from app_launch import LaunchMonitor, launch_verified, matches_identity
 from windows_catalog import catalog, start_application, valid_route, web_identity
 from windows_instances import WindowsInstances
+from windows_visibility import WindowsVisibility
 from windows_actions import window_denied
 from permissions import ALLOW, BLOCK, classify
 from voice_context import ContextOrder, ContextTitle, TARGET_ACTIONS
@@ -195,6 +196,7 @@ class Desktop:
             function.restype = result
         self.api.SetProcessDpiAwarenessContext(c.c_void_p(-4))
         self.instances = WindowsInstances(self.api, self.kernel)
+        self.visibility = WindowsVisibility(self.api)
         self.index = catalog()
         self.window_owners = {}
         self.index.refresh()
@@ -270,7 +272,7 @@ class Desktop:
 
         @self.window_callback
         def collect(handle, _data):
-            if handle != shell_window and self.api.IsWindowVisible(handle):
+            if handle != shell_window and self.visibility.accepts(handle):
                 title = c.create_unicode_buffer(self.api.GetWindowTextLengthW(handle) + 1)
                 if self.api.GetWindowTextW(handle, title, len(title)):
                     owner = self.instances.window(handle, read)

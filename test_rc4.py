@@ -141,3 +141,15 @@ class ConversationAudioRegression(unittest.TestCase):
         self.assertFalse(monitor.overlapped(4.8, 4.3, 4.7))
         monitor.recent.append((4.7, .2))
         self.assertTrue(monitor.overlapped(4.8, 4.3, 4.7))
+
+
+class WindowVisibilityRegression(unittest.TestCase):
+    def test_filter_uses_window_properties_and_keeps_minimised_documents(self):
+        from windows_visibility import APP_WINDOW, NO_ACTIVATE, TOOL_WINDOW, manageable
+
+        self.assertTrue(manageable(0, False, False, True, False))
+        self.assertTrue(manageable(APP_WINDOW, True, False, False, True))
+        for style, owned, cloaked, area in ((0, True, False, True), (0, False, True, True),
+                                           (TOOL_WINDOW, False, False, True),
+                                           (NO_ACTIVATE, False, False, True), (0, False, False, False)):
+            self.assertFalse(manageable(style, owned, cloaked, False, area))

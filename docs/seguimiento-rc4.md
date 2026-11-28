@@ -32,3 +32,7 @@ Punto de partida: rc.3 publicada y revisión documental posterior en la rama de 
 - Se compara el medidor de salida con el intervalo de palabras que reconoce el motor. Antes, había una ventana fija y un pico de audio anterior podía penalizar otra intervención. La señal de salida se anota por separado de activación, confianza, biometría e intención en el diagnóstico local.
 - Microsoft ofrece WASAPI loopback como referencia PCM para AEC y una interfaz de AEC cuando el endpoint y el controlador la soportan. Sin validar sincronía, doble habla y latencia con micrófonos reales, esta revisión conserva el medidor de nivel y la captura compartida. No cambia dispositivos de Discord ni añade una captura de audio de salida.
 - Quedan por medir reconocimiento propio durante la doble habla, activaciones accidentales y órdenes ajenas con auriculares y altavoces.
+
+## Ventanas gestionables
+
+La enumeración original solo exigía WS_VISIBLE y título. Ahora examina DWM, estilos de ventana auxiliar y sin activación, propietario visible y área interactiva. Conserva las ventanas minimizadas y las ventanas independientes de una misma aplicación. El catálogo instalado se descubre por separado y el seguimiento de procesos aún puede observar juegos que todavía no tienen ventana. Pendiente comparar las ventanas reales de Configuración y entrada de texto con Alt+Tab.
