@@ -151,6 +151,7 @@ class Resident:
             ("Adaptación de voz…", False, self.open_adaptation),
             *((("Guardar última corrección…", False, self.save_last_correction),) if self.last_correction else ()),
             ("Seguridad y permisos…", False, self.open_security),
+            ("Ver distribución de pantallas…", False, self.show_displays),
             ("Añadir carpeta de aplicaciones…", False, self.configure_application_folders),
             ("Quitar carpetas adicionales…", False, self.clear_application_folders),
             *((("Cierre de videojuegos y launchers…", self.assistant.desktop.lifecycle_settings.enabled,
@@ -398,6 +399,15 @@ class Resident:
             return completed.result()
         except Exception as error:
             return f"No se pudo completar la orden: {error}"
+
+    def show_displays(self):
+        from display_dialog import DisplayDialog
+
+        dialog = getattr(self, "display_dialog", None)
+        if dialog is not None and dialog.winfo_exists():
+            dialog.lift()
+        else:
+            self.display_dialog = DisplayDialog(self.root, self.assistant.desktop.displays)
 
     def configure_lifecycle(self):
         from lifecycle import LifecycleSettings

@@ -32,6 +32,11 @@ POSITION_PATTERN = "|".join(re.escape(name) for name in sorted(POSITIONS, key=le
 ORDINAL_SCREENS = {"primera": 1, "primer": 1, "segunda": 2, "segundo": 2,
                    "tercera": 3, "tercer": 3, "cuarta": 4, "cuarto": 4}
 ORDINAL_SCREEN = re.compile(r" (primera|primer|segunda|segundo|tercera|tercer|cuarta|cuarto) (pantalla|monitor)$")
+RELATIVE_SCREEN = re.compile(
+    r" (?:(?:a|en) (?:la |el )?|al |del )?(?:pantalla|monitor) (?:de )?"
+    r"(?:(?:la|el) )?(arriba|abajo|izquierda|derecha|superior|inferior)$"
+)
+NAMED_SCREEN = re.compile(r" (?:(?:a|en) (?:la |el )?|al |del )?(?:pantalla|monitor) (.+)$")
 SCREEN = re.compile(r" (?:(?:a|en|de) (?:la |el )?|al |del )?(?:pantalla|monitor) (\d+|principal)$")
 ACTIONS = {
     "abre": "open", "abrir": "open", "inicia": "open",
@@ -159,6 +164,15 @@ def parse(command):
         if match[1] != "principal" and screen < 1:
             return None
         value = value[:match.start()]
+    elif match := RELATIVE_SCREEN.search(value):
+        screen = ("relative", POSITIONS[match[1]])
+        value = value[:match.start()]
+    elif match := NAMED_SCREEN.search(value):
+        if not value.startswith(tuple(action + " " for action in ACTIONS if action not in {"maximiza", "centra"})) and match[1] != "completa":
+            screen = ("alias", match[1])
+            value = value[:match.start()]
+    value = re.sub(r"\b(parte|mitad) de (arriba|abajo|derecha|izquierda)\b", r"\1 \2", value)
+    value = re.sub(r" del (?:monitor|pantalla)$", "", value)
     verb, _, argument = value.partition(" ")
     if verb in ACTIONS and argument:
         action = ACTIONS[verb]
@@ -219,6 +233,7 @@ VSCode esquina superior izquierda · Chrome esquina inferior derecha
 Firefox arriba derecha · Explorador abajo izquierda
 mueve VSCode a la pantalla 2 · VSCode pantalla completa
 Añade «pantalla principal» o «monitor 2» a cualquier posición.
+«Monitor de arriba» cambia de monitor. «Parte de arriba del monitor» usa su mitad superior.
 
 WINDOWS
 abre configuración · abre administrador de tareas · abre descargas

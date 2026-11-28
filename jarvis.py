@@ -17,6 +17,8 @@ from windows_catalog import catalog, start_application, valid_route, web_identit
 from windows_instances import WindowsInstances
 from windows_visibility import WindowsVisibility
 from windows_actions import window_denied
+from windows_monitors import DisplayMetadata
+from monitors import Display, select_display
 from permissions import ALLOW, BLOCK, classify
 from voice_context import ContextOrder, ContextTitle, TARGET_ACTIONS
 from voice_authorization import ExitAction, LocalApproval, PowerAction, RejectedAction
@@ -197,6 +199,7 @@ class Desktop:
         self.api.SetProcessDpiAwarenessContext(c.c_void_p(-4))
         self.instances = WindowsInstances(self.api, self.kernel)
         self.visibility = WindowsVisibility(self.api)
+        self.display_metadata = DisplayMetadata(self.api)
         self.index = catalog()
         self.window_owners = {}
         self.index.refresh()
@@ -239,8 +242,9 @@ class Desktop:
         self.launch_monitor.close()
         self.index.close()
 
-    def screens(self):
-        screens = {}
+    def displays(self, with_metadata=True):
+        displays = {}
+        handles = {}
 
         @self.monitor_callback
         def collect(handle, _dc, _rect, _data):
@@ -250,14 +254,31 @@ class Desktop:
                 number = re.search(r"DISPLAY(\d+)$", info.device, re.I)
                 if number:
                     work = info.work
-                    screens[int(number[1])] = (
-                        (work.left, work.top, work.right, work.bottom), bool(info.flags & 1)
-                    )
+                    physical = info.monitor
+                    number = int(number[1])
+                    metadata = self.display_metadata.describe(handle, info.device) if with_metadata else ()
+                    displays[number] = Display(number, (physical.left, physical.top, physical.right, physical.bottom),
+                                               (work.left, work.top, work.right, work.bottom), bool(info.flags & 1), *metadata)
+                    handles[handle] = number
             return True
 
         if not self.api.EnumDisplayMonitors(None, None, collect, 0):
             raise c.WinError(c.get_last_error())
-        return screens
+        return displays, handles
+
+    def screens(self):
+        return {number: (display.work, display.primary)
+                for number, display in self.displays(with_metadata=False)[0].items()}
+
+    def list_screens(self):
+        from preferences import display_aliases
+        aliases = display_aliases()
+        return "\n".join(
+            f"{number}: {item.bounds}" + (" (principal)" if item.primary else "")
+            + (f" · {label}" if (label := item.description(aliases.get(item.identifier, ""))) else "")
+            + (f" · {item.dpi * 100 // 96} %" if item.dpi else "")
+            for number, item in sorted(self.displays()[0].items())
+        ) or "No encontré pantallas."
 
     def snapshot_windows(self):
         windows = []
@@ -478,13 +499,23 @@ class Desktop:
 
     def move(self, title, side, screen, selection=None, voice=False):
         position = {"izquierda": "left", "derecha": "right", "completa": "full"}.get(side, side)
-        screens = self.screens()
-        if screen in (None, 0):
-            screen = next((number for number, (_, primary) in screens.items() if primary), None)
-        if screen not in screens:
-            return "No encontré esa pantalla. Escribe «pantallas» para ver las disponibles."
         handle, name, _ = (self.select_window(title, selection, voice) if selection or voice
                            else self.select_window(title))
+        if hasattr(self, "display_metadata"):
+            from preferences import display_aliases
+            named = isinstance(screen, tuple) and screen[0] == "alias"
+            displays, handles = self.displays(with_metadata=named)
+            current = handles.get(self.display_metadata.monitor_for_window(handle, 2))
+            display = select_display(displays, screen, None if screen == 0 else current,
+                                     display_aliases() if named else None)
+            screens = {number: (item.work, item.primary) for number, item in displays.items()}
+            screen = display.number if display else None
+        else:
+            screens = self.screens()
+            if screen in (None, 0):
+                screen = next((number for number, (_, primary) in screens.items() if primary), None)
+        if screen not in screens:
+            return "No encontré esa pantalla. Escribe «pantallas» para ver las disponibles."
         name = self.window_label((handle, name, _))
         was_maximized = self.api.IsZoomed(handle)
         if was_maximized or self.api.IsIconic(handle):
@@ -584,10 +615,7 @@ def execute(desktop, command, conversational=False, selection=None, policy=None,
         if action == "help":
             return HELP
         if action == "screens":
-            return "\n".join(
-                f"{number}: {bounds}" + (" (principal)" if primary else "")
-                for number, (bounds, primary) in sorted(desktop.screens().items())
-            ) or "No encontré pantallas."
+            return desktop.list_screens()
         if action == "windows":
             return "\n".join(
                 label if label == window[1] else f"{label} · {window[1]}"

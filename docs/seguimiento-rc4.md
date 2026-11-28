@@ -36,3 +36,7 @@ Punto de partida: rc.3 publicada y revisión documental posterior en la rama de 
 ## Ventanas gestionables
 
 La enumeración original solo exigía WS_VISIBLE y título. Ahora examina DWM, estilos de ventana auxiliar y sin activación, propietario visible y área interactiva. Conserva las ventanas minimizadas y las ventanas independientes de una misma aplicación. El catálogo instalado se descubre por separado y el seguimiento de procesos aún puede observar juegos que todavía no tienen ventana. Pendiente comparar las ventanas reales de Configuración y entrada de texto con Alt+Tab.
+
+## Pantallas
+
+El analizador confundía una dirección del monitor con una posición de ventana. «Monitor de arriba» ahora usa la geometría relativa al monitor de la ventana. «Parte de arriba del monitor» usa la mitad superior del monitor actual. Se consultan coordenadas, áreas de trabajo, DPI e identificadores del dispositivo cuando están disponibles, con EDID opcional. Desde la bandeja se puede ver la distribución y asignar alias locales por identificador. Los modos clonados o controladores que no exponen una identidad única pueden limitar la asignación de alias. Pendiente validar el equipo de tres monitores, escalados distintos y reconexiones.

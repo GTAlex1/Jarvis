@@ -153,3 +153,46 @@ class WindowVisibilityRegression(unittest.TestCase):
                                            (TOOL_WINDOW, False, False, True),
                                            (NO_ACTIVATE, False, False, True), (0, False, False, False)):
             self.assertFalse(manageable(style, owned, cloaked, False, area))
+
+
+class MonitorRegression(unittest.TestCase):
+    def test_monitor_direction_and_window_region_are_distinct(self):
+        cases = {
+            "mueve Discord al monitor de arriba": ("place", "discord", "monitor", ("relative", "top")),
+            "mueve Discord a la parte de arriba del monitor": ("place", "discord", "top", None),
+            "mueve Discord al monitor de la derecha": ("place", "discord", "monitor", ("relative", "right")),
+            "pon Discord en la mitad derecha del monitor": ("place", "discord", "right", None),
+            "mueve Discord al monitor dibujo": ("place", "discord", "monitor", ("alias", "dibujo")),
+            "mueve Discord al monitor principal": ("place", "discord", "monitor", 0),
+            "mueve Discord al monitor 6": ("place", "discord", "monitor", 6),
+            "Discord pantalla completa": ("place", "discord", "full", None),
+        }
+        for utterance, expected in cases.items():
+            self.assertEqual(parse(normalize_order(utterance)), expected, utterance)
+
+    def test_topology_with_nonconsecutive_numbers_and_identical_models(self):
+        from monitors import Display, map_rectangles, select_display
+
+        specs = {2: (0, 0, 1920, 1080), 1: (1920, 0, 4480, 1440), 6: (200, -1200, 2120, 0)}
+        displays = {num: Display(num, bounds, bounds, num == 2, str(num), "X-100", dpi=120)
+                    for num, bounds in specs.items()}
+        self.assertEqual(select_display(displays, ("relative", "top"), 2).number, 6)
+        self.assertEqual(select_display(displays, ("relative", "right"), 2).number, 1)
+        self.assertIsNone(select_display(displays, ("relative", "top"), 6))
+        self.assertIsNone(select_display(displays, 3, 2))
+        self.assertEqual(select_display(displays, ("alias", "dibujo"), aliases={"6": "Dibujo"}).number, 6)
+        with self.assertRaisesRegex(ValueError, "Varias"):
+            select_display(displays, ("alias", "x-100"))
+        self.assertLess(map_rectangles(displays, 640, 320)[6][1], map_rectangles(displays, 640, 320)[2][1])
+
+    def test_edid_reads_name_and_rejects_corrupt_bytes(self):
+        from windows_monitors import read_edid
+
+        raw = bytearray(128)
+        raw[:8] = b"\x00\xff\xff\xff\xff\xff\xff\x00"
+        raw[8:10] = ((1 << 10) | (3 << 5) | 13).to_bytes(2, "big")
+        raw[54:67] = b"\x00\x00\x00\xfc\x00" + b"Panel42\n"
+        raw[-1] = -sum(raw) % 256
+        self.assertEqual(read_edid(raw), ("ACM", "Panel42"))
+        raw[-1] ^= 1
+        self.assertEqual(read_edid(raw), ("", ""))

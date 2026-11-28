@@ -225,3 +225,18 @@ def save_lifecycle_settings(settings):
 
     with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, SETTINGS_KEY, 0, winreg.KEY_SET_VALUE) as key:
         winreg.SetValueEx(key, "LauncherLifecycle", 0, winreg.REG_SZ, json.dumps(asdict(settings)))
+
+
+def display_aliases():
+    try:
+        saved = json.loads(read_value(SETTINGS_KEY, "DisplayAliases", "{}"))
+        return {key: alias for key, alias in saved.items() if isinstance(alias, str) and key and 0 < len(alias) <= 48}
+    except (AttributeError, TypeError, ValueError):
+        return {}
+
+
+def save_display_aliases(aliases):
+    import winreg
+
+    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, SETTINGS_KEY, 0, winreg.KEY_SET_VALUE) as key:
+        winreg.SetValueEx(key, "DisplayAliases", 0, winreg.REG_SZ, json.dumps(aliases))
