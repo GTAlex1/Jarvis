@@ -375,6 +375,10 @@ class Resident:
         return False
 
     def submit(self, command):
+        if parse(command) == ("cancel_order",):
+            self.cancel_voice()
+            self.panel.reply("De acuerdo. Cancelé la orden pendiente.")
+            return True
         if parse(command) in (("system", "shutdown"), ("system", "restart")):
             if messagebox.askyesno("JARVIS", "¿Programar la operación dentro de diez segundos?",
                                    default="no", parent=self.root):

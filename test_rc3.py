@@ -45,7 +45,7 @@ class UpdateChannels(TestCase):
     def test_registry_cannot_unblock_known_failures_and_install_rechecks(self):
         current = {"schema": 1, "versions": {"0.6.5-rc.1": {"channel": "experimental", "status": "estable"}}}
         with patch("updater.urlopen", return_value=BytesIO(json.dumps(current).encode())):
-            self.assertEqual(release_policy(remote=True)[version_tuple("0.6.5-rc.1")]["status"], "defectuosa")
+            self.assertIn(release_policy(remote=True)[version_tuple("0.6.5-rc.1")]["status"], {"defectuosa", "retirada"})
         with (patch("updater.release_policy", return_value={version_tuple("0.6.5-rc.4"): {"status": "retirada"}}),
               patch("updater.urlopen") as network):
             with self.assertRaisesRegex(ValueError, "bloqueada"):

@@ -57,7 +57,7 @@ class VoiceActivity:
         for before, after in zip(voiced, voiced[1:]):
             if after - before > 0.18 * BYTES_PER_SECOND:
                 onset = after
-        tolerance = (0.50 if weak else 0.24) * BYTES_PER_SECOND
+        tolerance = (0.50 if weak else 0.22) * BYTES_PER_SECOND
         if begin - tolerance <= onset <= begin + 0.12 * BYTES_PER_SECOND:
             return onset
         return None
@@ -111,7 +111,8 @@ class WakeDetector:
             # Prefer the standard keyword. Variants require a second lexical cue.
             for word in sorted(strong, key=lambda item: -item.end_frame):
                 begin, end = word.start_frame * scale, (word.end_frame + 1) * scale
-                if self.activity.opening(begin, end, False) is not None:
+                if (0.18 * BYTES_PER_SECOND <= end - begin <= BYTES_PER_SECOND
+                        and self.activity.opening(begin, end, False) is not None):
                     return self.cut(begin, end, False)
             for word in sorted(weak, key=lambda item: (item.end_frame, -item.prob)):
                 begin, end = word.start_frame * scale, (word.end_frame + 1) * scale

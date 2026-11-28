@@ -9,7 +9,7 @@ from threading import Event, Lock, Thread
 from time import monotonic
 
 from preferences import VoiceSettings
-from commands import WAKE_WORD, clean, parse
+from commands import CANCEL_ORDERS, WAKE_WORD, clean, parse
 from command_language import normalize_order
 from permissions import CATEGORIES, classify
 from voice_adaptation import Adaptation
@@ -494,8 +494,7 @@ class VoiceService:
                     dialogue.abandon_question()
                 else:
                     LOG.info("reconocimiento: activación sin orden antes del tiempo de espera")
-                    failures += 1
-                    self.check_route(automatic, failures)
+                    self.trace("activación", "sin_orden")
             if transcript is None or self.changed.is_set():
                 continue
             if following:
@@ -506,7 +505,7 @@ class VoiceService:
             self.meter = (0, capture.label)
             text = clean(transcript.text)
             safe_stop = transcript.confidence >= 0.73 and (
-                text in STOP or text in {"deten la operacion", "cancela la orden", "no confirmo la orden"} or
+                text in STOP or text in CANCEL_ORDERS or text in {"deten la operacion", "cancela la orden", "no confirmo la orden"} or
                 (following and text in {"no", "no gracias", "no, gracias", "no cancela la orden"})
             )
             mixed = playback.overlapped(now)
@@ -571,7 +570,7 @@ class VoiceService:
                 capture.resume()
                 exchange.listen_for_reply(now, max(0, exchange.deadline - now))
                 continue
-            if not following and not turn.end:
+            if not following and intent and not turn.end:
                 failures = 0 if turn.accepted else failures + 1
             warning, interrupted = self.play(turn.speech, settings, capture, owner)
             if self.changed.wait(PLAYBACK_GUARD_SECONDS if turn.speech else 0):

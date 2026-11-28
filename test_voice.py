@@ -152,20 +152,22 @@ class VoiceServiceTest(unittest.TestCase):
         self.assertEqual(service.test_progress.text, "abre spotify")
         service.submit.assert_not_called()
 
-    def test_two_unrecognized_activations_trigger_automatic_fallback(self):
+    def test_two_unrecognized_activations_do_not_change_capture_route(self):
         service = VoiceService(Mock(), Mock(), Mock())
         exchange = Mock(active=None, following=False)
         iterations = iter((object(), None, object(), None))
 
         def receive(*_):
-            exchange.active = next(iterations)
+            try:
+                exchange.active = next(iterations)
+            except StopIteration:
+                service.changed.set()
             return None
 
         exchange.feed.side_effect = receive
         capture = Mock(level=30, label="Micrófono", read=Mock(return_value=bytes(1600)))
         with patch("voice_service.Conversation", return_value=exchange):
-            with self.assertRaises(RecognitionRouteError):
-                service.listen(capture, Mock(), VoiceSettings(), automatic=True)
+            service.listen(capture, Mock(), VoiceSettings(), automatic=True)
         service.submit.assert_not_called()
 
     def test_older_settings_get_automatic_interface_without_resetting_other_fields(self):

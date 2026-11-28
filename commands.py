@@ -96,8 +96,40 @@ ENGLISH_VERB = re.compile(r"^(?:open|launch|close|minimize|maximize|restore|focu
 ENGLISH_NEGATION = re.compile(r"\b(?:never|do not|don['’]t|if|unless|suppose|imagine)\b")
 
 
+PROHIBITION = re.compile(
+    r"^(?:no|nunca) (?:me )?(cierres?|cerrar|quites?|quitar|abras?|abrir|inicies?|"
+    r"reinicies?|reiniciar|apagues?|apagar|muevas?|mover|minimices?|maximices?|"
+    r"restaures?|enfoques?|bloquees?|captures?) (?:me )?(.+)$"
+)
+CANCEL_ORDERS = {"no hagas eso", "no lo hagas", "cancela la orden anterior",
+                 "cancela la ultima orden", "cancela la accion pendiente"}
+NEGATIVE_VERBS = {
+    "cierr": "cerraré", "cerr": "cerraré", "quit": "cerraré", "abr": "abriré",
+    "inici": "iniciaré", "reinici": "reiniciaré", "apag": "apagaré", "muev": "moveré",
+    "mov": "moveré", "minimic": "minimizaré", "maximic": "maximizaré",
+    "restaur": "restauraré", "enfoqu": "enfocaré", "bloque": "bloquearé", "captur": "capturaré",
+}
+
+
+def prohibition(text):
+    if text in CANCEL_ORDERS:
+        return "cancel_order",
+    match = PROHIBITION.fullmatch(text)
+    if match:
+        verb, argument = match.groups()
+        stem = re.sub(r"(?:ar|ir|es?|as?)$", "", verb)
+        verb = NEGATIVE_VERBS.get(stem, verb)
+        return "prohibit", verb, target_name(argument)
+    # A prefixed negation with unsupported grammar remains a no-op.
+    if text.startswith(("no ", "nunca ", "jamas ")):
+        return "prohibit",
+    return None
+
+
 def parse(command):
     value = clean(command)
+    if negation := prohibition(value):
+        return negation
     english = ENGLISH_REQUEST.sub("", value)
     if ENGLISH_VERB.match(english):
         if ENGLISH_NEGATION.search(english):

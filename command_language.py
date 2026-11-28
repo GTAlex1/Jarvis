@@ -3,7 +3,7 @@ from difflib import SequenceMatcher
 import re
 import unicodedata
 
-from commands import WAKE_PREFIX, target_name
+from commands import WAKE_PREFIX, prohibition, target_name
 
 # Group exact verb surfaces by intent. Clitics are stripped only when the
 # resulting form belongs to a known verb.
@@ -44,6 +44,8 @@ def normalize_order(text):
     original = " ".join(simplify(text).strip().split())
     text = WAKE_PREFIX.sub("", original.strip(" ¿?¡!.,"))
     if text in REACTIONS:
+        return text
+    if prohibition(text):
         return text
     if UNSAFE.search(text):
         return ""

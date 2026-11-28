@@ -537,6 +537,10 @@ def execute(desktop, command, conversational=False, selection=None, policy=None,
     if not parsed:
         return "No entendí la orden. Escribe «ayuda» para ver los comandos disponibles."
     action, *args = parsed
+    if action == "cancel_order":
+        return "De acuerdo. Cancelé la orden pendiente."
+    if action == "prohibit":
+        return f"De acuerdo, no {args[0]} «{args[1]}»." if args else "De acuerdo, no ejecutaré esa orden."
     if isinstance(command, ContextOrder) and action in TARGET_ACTIONS:
         args[0] = ContextTitle(args[0], command.hypotheses)
     target = {"selection": selection} if selection is not None else {}
