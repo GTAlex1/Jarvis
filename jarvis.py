@@ -582,7 +582,10 @@ def execute(desktop, command, conversational=False, selection=None, policy=None,
     if action == "prohibit":
         return f"De acuerdo, no {args[0]} «{args[1]}»." if args else "De acuerdo, no ejecutaré esa orden."
     if isinstance(command, ContextOrder) and action in TARGET_ACTIONS:
-        args[0] = ContextTitle(args[0], command.hypotheses)
+        if command.target_uncertain and action == "open" and args[0] in (*SYSTEM_LOCATIONS, *SYSTEM_EXECUTABLES):
+            return RejectedAction("No oí con claridad el nombre. Di Jarvis y repite la orden completa.", "destino_incierto")
+        args[0] = ContextTitle(args[0], command.hypotheses, target_uncertain=command.target_uncertain,
+                               secondary=command.secondary)
     target = {"selection": selection} if selection is not None else {}
     if policy is not None:
         target["voice"] = True

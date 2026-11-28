@@ -13,10 +13,12 @@ TARGET_MARKERS = {"es": {"open": "abre", "close": "cierra", "minimize": "minimiz
 
 
 class ContextOrder(str):
-    def __new__(cls, command, hypotheses=(), heard=""):
+    def __new__(cls, command, hypotheses=(), heard="", target_uncertain=False, secondary=""):
         obj = super().__new__(cls, command)
         obj.hypotheses = tuple(hypotheses)
         obj.heard = heard
+        obj.target_uncertain = target_uncertain
+        obj.secondary = secondary
         return obj
 
 
@@ -84,22 +86,30 @@ def hypotheses(model, pcm, action, query, names, language="es"):
                                if item.get("text") in choices and item.get("confidence", 0) > 0))
 
 
+def target_words(transcript, query):
+    query = simplify(query).split()
+    keys = [simplify(word[0]) for word in transcript.words]
+    if not query:
+        return ()
+    for start in range(1, len(keys) - len(query) + 1):
+        if keys[start:start + len(query)] == query:
+            return transcript.words[start:start + len(query)]
+    return ()
+
+
 def target_audio(transcript, query, pcm):
     """Use word timestamps to isolate the name after the recognized verb."""
     from wake_word import RATE, SAMPLE_BYTES
 
-    query = simplify(query).split()
-    words = transcript.words
-    keys = [simplify(word[0]) for word in words]
-    for start in range(1, len(keys) - len(query) + 1):
-        if query and keys[start:start + len(query)] == query:
-            first, last = words[start][1], words[start + len(query) - 1][2]
-            first = max(first - 0.04, words[start - 1][2])
-            if 0.12 <= last - first <= 3.0:
-                lo = round(first * RATE) * SAMPLE_BYTES
-                hi = round((last + 0.10) * RATE) * SAMPLE_BYTES
-                return pcm[lo:hi]
-    return b""
+    words = target_words(transcript, query)
+    if not words:
+        return b""
+    index = transcript.words.index(words[0])
+    first = max(words[0][1] - 0.04, transcript.words[index - 1][2])
+    last = words[-1][2]
+    if not 0.12 <= last - first <= 3.0:
+        return b""
+    return pcm[round(first * RATE) * SAMPLE_BYTES:round((last + 0.10) * RATE) * SAMPLE_BYTES]
 
 
 def foreign_name_hypotheses(model, pcm, query, names):

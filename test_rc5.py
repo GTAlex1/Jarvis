@@ -50,3 +50,26 @@ class VoiceLabTest(unittest.TestCase):
         self.assertEqual((result.errors, result.words, result.intent_hit, result.target_hit, result.opposite),
                          (1, 2, False, True, True))
         self.assertIn("verbos opuestos 1", summary([result]))
+
+
+class ContextualNameTest(unittest.TestCase):
+    def test_observed_mixed_language_names_are_never_automatically_selected(self):
+        from app_catalog import resolve
+        from voice_context import ContextTitle
+
+        names = ("VALORANT", "Honkai Star Rail", "Genshin Impact", "Rocket League", "Fortnite", "Epic Games", "Discord")
+        for text, desired in (("valorando", "VALORANT"), ("john caí estar redil", "Honkai Star Rail"),
+                              ("sin impacto", "Genshin Impact"), ("jengibre impacto", "Genshin Impact"),
+                              ("rocket lic", "Rocket League"), ("fortuna", "Fortnite"), ("epic ellos", "Epic Games")):
+            found, confirm = resolve(ContextTitle(text), names, lambda name: (name,))
+            self.assertIn(desired, found, text)
+            self.assertTrue(confirm, text)
+
+    def test_weak_exact_name_requires_confirmation_and_secondary_cannot_pick_unrelated_app(self):
+        from app_catalog import resolve
+        from voice_context import ContextTitle
+
+        lookup = lambda name: (name,)
+        self.assertEqual(resolve(ContextTitle("Spotify", target_uncertain=True), ("Spotify",), lookup),
+                         (("Spotify",), True))
+        self.assertEqual(resolve(ContextTitle("taza", secondary="Spotify"), ("Spotify",), lookup), ((), False))

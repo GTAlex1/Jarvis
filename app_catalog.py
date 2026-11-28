@@ -49,12 +49,14 @@ def resolve(query, items, names):
     """Return possible targets and whether the user must confirm a fuzzy match."""
     hints = tuple(map(name_key, getattr(query, "hypotheses", ())))
     contextual = hasattr(query, "hypotheses")
+    uncertain = getattr(query, "target_uncertain", False)
+    secondary = name_key(getattr(query, "secondary", ""))
     query = name_key(query)
     if not query:
         return (), False
     candidates = [(item, tuple(filter(None, map(name_key, names(item))))) for item in items]
     exact = tuple(item for item, keys in candidates if query in keys)
-    if exact:
+    if exact and not uncertain:
         return exact, False
     # Prefixes, acronyms and text/phonetic errors all need confirmation.
     if len(query.replace(" ", "")) < 3:
@@ -64,6 +66,8 @@ def resolve(query, items, names):
         score = max((max((contextual_score if contextual else phonetic_score)(query, key), 0.88 if (
             key.startswith(query) or query == "".join(word[0] for word in key.split())
         ) else 0) for key in keys), default=0)
+        if secondary and score >= 0.45 and secondary in keys:
+            score = max(score, 0.90)
         if score >= 0.57 and any(hint in keys for hint in hints):
             score = max(score, 0.87)
         if score >= (0.64 if contextual else 0.70):

@@ -11,3 +11,7 @@ Vosk entrega confianza por palabra. Antes se usaba solo la media de la frase par
 ## Evaluación acústica local
 
 La bandeja incluye «Evaluar motores de voz…». Pausa la escucha permanente, escribe una referencia y graba una orden. La ventana mide errores por palabra, intención, destino, acciones opuestas, mediana y percentil 95. La misma captura se usa para Vosk y, si el usuario elige dos archivos locales, whisper.cpp CPU o Vulkan. Nunca ejecuta la orden. La comparación mantiene las capturas en memoria; whisper.cpp usa un WAV temporal que se elimina tras la llamada normal. La opción no descarga modelos ni comparte resultados.
+
+## Destinos en otros idiomas
+
+La búsqueda contextual compara variantes aproximadas exclusivamente después de identificar el operador. Si está instalado el modelo inglés, se analiza solo el tramo del nombre, con una pasada libre y otra de candidatos. Una coincidencia alternativa requiere confirmación, incluso si hay una sola aplicación. Una palabra insegura exige confirmación aunque el texto coincida exactamente con el catálogo. Las transcripciones físicas publicadas se reproducen como entradas sintéticas de texto; comprobar que el micrófono entrega esos nombres sigue pendiente.

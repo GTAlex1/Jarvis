@@ -14,7 +14,7 @@ from command_language import normalize_order
 from permissions import CATEGORIES, classify
 from voice_adaptation import Adaptation
 from voice_intent import OPPOSITES, alternative_transcripts, contradictory, verb_evidence
-from voice_context import ContextOrder, TARGET_ACTIONS, foreign_name_hypotheses, hypotheses, target_audio
+from voice_context import ContextOrder, TARGET_ACTIONS, foreign_name_hypotheses, hypotheses, target_audio, target_words
 import english_voice
 from call_audio import PlaybackActivity, contaminated
 from windows_audio import playback_meter
@@ -195,11 +195,16 @@ class VoiceService:
 
     def foreign_names(self, clip, query, names):
         if not clip or not english_voice.installed():
-            return ()
+            return (), ""
         if self.english is None:
             self.english = english_voice.load()
         self.model_used = monotonic()
-        return foreign_name_hypotheses(self.english, clip, query, names)
+        from voice_recognition import decode_buffer
+
+        segments = decode_buffer(self.english, clip, ())
+        independent = (" ".join(result.text for result in segments)
+                       if segments and all(result.confidence >= 0.82 for result in segments) else "")
+        return foreign_name_hypotheses(self.english, clip, query, names), independent
 
     def recognize(self):
         return SpanishRecognizer(self.command_model())
@@ -664,19 +669,22 @@ class VoiceService:
         if turn.command is None:
             return turn
         if type(turn.command) is str:
-            hints = ()
+            hints, secondary, uncertain = (), "", False
             if intent and intent[0] in TARGET_ACTIONS:
+                words = target_words(transcript, intent[1])
+                uncertain = bool(words and min(word[3] for word in words) < 0.72)
                 names = self.context_names()
                 folded = clean(intent[1])
-                if names and audio and not any(clean(name) == folded for name in names):
+                if names and audio and (uncertain or not any(clean(name) == folded for name in names)):
                     try:
                         hints = hypotheses(self.command_model(), audio, intent[0], intent[1], names, settings.language)
-                        if settings.language == "es" and intent[0] == "open":
+                        if settings.language == "es" and intent[0] in OPPOSITES:
                             clip = target_audio(transcript, intent[1], audio)
-                            hints = (*hints, *self.foreign_names(clip, intent[1], names))
+                            foreign, secondary = self.foreign_names(clip, intent[1], names)
+                            hints = (*hints, *foreign)
                     except ERRORS:
                         LOG.info("reconocimiento: segunda hipótesis contextual no disponible")
-            turn = replace(turn, command=ContextOrder(turn.command, hints, transcript.text))
+            turn = replace(turn, command=ContextOrder(turn.command, hints, transcript.text, uncertain, secondary))
         elif isinstance(turn.command, (SelectedCommand, ApprovalAnswer)):
             turn = replace(turn, command=replace(turn.command, heard=transcript.text))
         self.notify("executing")
