@@ -106,6 +106,7 @@ PROHIBITION = re.compile(
     r"reinicies?|reiniciar|apagues?|apagar|muevas?|mover|minimices?|maximices?|"
     r"restaures?|enfoques?|bloquees?|captures?) (?:me )?(.+)$"
 )
+POWER_PROHIBITIONS = {"reiniciaré", "apagaré"}
 CANCEL_ORDERS = {"no hagas eso", "no lo hagas", "cancela la orden anterior",
                  "cancela la ultima orden", "cancela la accion pendiente"}
 NEGATIVE_VERBS = {
@@ -158,7 +159,8 @@ def parse(command):
         if ENGLISH_NEGATION.search(english):
             return None
         value = re.sub(r"[, ]+please$", "", english)
-    if compound_order(value):
+    requested = re.sub(r"^(?:(?:por favor|porfa|puedes|podrias|quiero que)[ ,]+)+", "", value)
+    if compound_order(requested):
         return "compound",
     if value == "cierra los launchers que no estoy utilizando":
         return ("launcher_review",)

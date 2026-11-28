@@ -9,7 +9,7 @@ from threading import Event, Lock, Thread
 from time import monotonic
 
 from preferences import VoiceSettings
-from commands import CANCEL_ORDERS, WAKE_WORD, clean, parse
+from commands import CANCEL_ORDERS, POWER_PROHIBITIONS, WAKE_WORD, clean, parse
 from command_language import normalize_order
 from permissions import CATEGORIES, classify
 from voice_adaptation import Adaptation
@@ -513,8 +513,11 @@ class VoiceService:
             capture.pause()
             self.meter = (0, capture.label)
             text = clean(transcript.text)
+            intent = parse(normalize_order(transcript.text))
+            power_veto = bool(intent and intent[0] == "prohibit" and len(intent) > 1
+                              and intent[1] in POWER_PROHIBITIONS)
             safe_stop = transcript.confidence >= 0.73 and (
-                text in STOP or text in CANCEL_ORDERS or text in {"deten la operacion", "cancela la orden", "no confirmo la orden"} or
+                power_veto or text in STOP or text in CANCEL_ORDERS or text in {"deten la operacion", "cancela la orden", "no confirmo la orden"} or
                 (following and text in {"no", "no gracias", "no, gracias", "no cancela la orden"})
             )
             if transcript.words:
@@ -524,7 +527,6 @@ class VoiceService:
                 mixed = playback.overlapped(now)
             if mixed:
                 self.trace("audio", "reproduccion_simultanea")
-            intent = parse(normalize_order(transcript.text))
             reviewed = bool(dialogue.pending or dialogue.verbal or (intent and classify(intent) != "query"))
             if reviewed and contaminated(transcript, mixed, bool(dialogue.pending or dialogue.verbal)) and not safe_stop:
                 self.trace("audio", "reproduccion_simultanea_orden_incierta")
@@ -543,7 +545,8 @@ class VoiceService:
             if safe_stop and self.on_cancel:
                 self.on_cancel(None)  # Cancelling never grants permission.
                 dialogue.clear()
-                turn = Turn(speech="De acuerdo, cancelado.", end=True)
+                answer = f"De acuerdo, no {intent[1]} «{intent[2]}»." if power_veto else "De acuerdo, cancelado."
+                turn = Turn(speech=answer, end=True)
             elif self.biometrics:
                 self.last_biometrics = {}
                 # A mixed or poorly delimited prefix can never authorize an

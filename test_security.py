@@ -207,7 +207,7 @@ class LanguageTest(unittest.TestCase):
     def test_verb_variants_and_negative_language(self):
         self.assertEqual(parse(normalize_order("¿Podrías cerraré Spotify, por favor?")), ("close", "spotify"))
         self.assertEqual(parse(normalize_order("Maximizaré Firefox")), ("place", "firefox", "full", None))
-        self.assertIsNone(parse(normalize_order("No cerraré Spotify")))
+        self.assertEqual(parse(normalize_order("No cerraré Spotify")), ("prohibit",))
         self.assertIsNone(parse(normalize_order("Abre Spotify no lo cierres")))
         self.assertEqual(normalize_order("no gracias"), "no gracias")
 

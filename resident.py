@@ -16,7 +16,7 @@ from pathlib import Path
 
 from assistant import Assistant
 from adaptation_dialog import AdaptationDialog
-from commands import clean, parse
+from commands import POWER_PROHIBITIONS, clean, parse
 from permissions import BUTTON, CODE, HOTKEY, VERBAL, classify
 from security_dialog import SecurityDialog
 from dialogue import Clarification, SelectedCommand
@@ -376,14 +376,17 @@ class Resident:
         return False
 
     def submit(self, command):
-        if parse(command) == ("cancel_order",):
+        intent = parse(command)
+        if intent == ("cancel_order",):
             self.cancel_voice()
             self.panel.reply("De acuerdo. Cancelé la orden pendiente.")
             return True
-        if parse(command) in (("system", "shutdown"), ("system", "restart")):
+        if intent and intent[0] == "prohibit" and len(intent) > 1 and intent[1] in POWER_PROHIBITIONS:
+            self.cancel_voice()
+        if intent in (("system", "shutdown"), ("system", "restart")):
             if messagebox.askyesno("JARVIS", "¿Programar la operación dentro de diez segundos?",
                                    default="no", parent=self.root):
-                self.panel.reply(self.schedule_power(PowerAction(parse(command)[1])).message)
+                self.panel.reply(self.schedule_power(PowerAction(intent[1])).message)
             return True
         if self.is_exit_command(command):
             return False
