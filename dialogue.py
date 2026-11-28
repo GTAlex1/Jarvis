@@ -94,11 +94,13 @@ def spoken_pages(action, text, detail):
         if action == "screens":
             descriptions = []
             for line in lines:
-                match = re.fullmatch(r"(\d+): \((-?\d+), (-?\d+), (-?\d+), (-?\d+)\)( \(principal\))?", line)
+                match = re.fullmatch(r"(\d+): \((-?\d+), (-?\d+), (-?\d+), (-?\d+)\)( \(principal\))?(?: · (.*))?", line)
                 if match:
                     num, x, y, right, bottom = map(int, match.groups()[:5])
                     main = ", principal" if match[6] else ""
                     line = f"pantalla {num}{main}, de {right-x} por {bottom-y}"
+                    if match[7]:
+                        line += f", {match[7]}"
                 descriptions.append(line)
             lines = descriptions
         size = PAGE_SIZE[detail]

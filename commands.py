@@ -131,6 +131,24 @@ def prohibition(text):
     return None
 
 
+
+SECOND_ACTION = re.compile(
+    r"(?:(?:,|;)\s*(?:(?:y|and) )?| (?:y|and|pero) )(?:(?:luego|despues|then) )?"
+    r"(?:no )?(?:abre|abras|abrir|abreme|cierra|cierres|cerrar|cierrame|quita|quites|quitame|"
+    r"minimiza|maximiza|restaura|enfoca|mueve|pon|reinicia|reinicies|apaga|apagues|bloquea|"
+    r"open|launch|close|move|minimize|maximize|restart|lock)\s+\S"
+)
+
+
+def compound_order(text):
+    if not SECOND_ACTION.search(text):
+        return False
+    word = text.partition(" ")[0]
+    return word in ACTIONS or word in {
+        "quitame", "quita", "pon", "ponme", "abreme", "cierrame", "mueve", "mueveme", "reinicia",
+        "apaga", "reiniciame", "bloquea", "move", "put", "restart", "lock",
+    }
+
 def parse(command):
     value = clean(command)
     if negation := prohibition(value):
@@ -140,6 +158,8 @@ def parse(command):
         if ENGLISH_NEGATION.search(english):
             return None
         value = re.sub(r"[, ]+please$", "", english)
+    if compound_order(value):
+        return "compound",
     if value == "cierra los launchers que no estoy utilizando":
         return ("launcher_review",)
     lifecycle = re.fullmatch(

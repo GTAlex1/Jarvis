@@ -196,3 +196,19 @@ class MonitorRegression(unittest.TestCase):
         self.assertEqual(read_edid(raw), ("ACM", "Panel42"))
         raw[-1] ^= 1
         self.assertEqual(read_edid(raw), ("", ""))
+
+
+class CompoundRegression(unittest.TestCase):
+    def test_no_partial_execution_for_spoken_or_written_compound(self):
+        for utterance in ("abre la calculadora y cierra Spotify", "abre Spotify y no cierres Discord",
+                          "Cierra Spotify, luego reinicia el PC", "Open Discord and close Spotify",
+                          "Abre Discord; apaga el PC"):
+            desktop = Mock()
+            self.assertEqual(parse(utterance), ("compound",), utterance)
+            self.assertEqual(parse(normalize_order(utterance)), ("compound",), utterance)
+            self.assertIn("cada una por separado", execute(desktop, utterance, policy=SecurityPolicy("Libertad")))
+            self.assertEqual(desktop.mock_calls, [])
+
+    def test_conjunction_in_name_and_launcher_order_are_not_split(self):
+        self.assertEqual(parse("abre Ratchet y Clank"), ("open", "ratchet y clank"))
+        self.assertEqual(parse("cierra Juego y su launcher"), ("close", "juego", "associated"))

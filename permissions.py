@@ -105,7 +105,7 @@ def classify(intent, selected_label=""):
         if effect in {"shutdown", "restart"}:
             return "power"
         return "window" if effect in {"desktop", "task_view", "minimize_all", "restore_all"} else "unknown"
-    if action in {"apps", "refresh_apps", "launch_status", "launcher_review", "windows", "screens", "help", "prohibit", "cancel_order"}:
+    if action in {"apps", "refresh_apps", "launch_status", "launcher_review", "windows", "screens", "help", "prohibit", "cancel_order", "compound"}:
         return "query"
     if action in {"close", "exit"}:
         return "close"

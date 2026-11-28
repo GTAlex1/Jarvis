@@ -37,7 +37,7 @@ class IntentTest(TestCase):
 
     def test_conversation_and_hypothetical_actions_are_blocked(self):
         for phrase in ('Si reinicia el PC', 'Cierra Spotify si quieres',
-                       '¿Cierra Spotify?', '«Cierra Spotify»', 'Cierra Spotify y luego reinicia el PC',
+                       '¿Cierra Spotify?', '«Cierra Spotify»',
                        'Dijo que cierra Spotify', 'Cierra Spotify, por ejemplo'):
             self.assertIsNone(parse(normalize_order(phrase)), phrase)
         self.assertIsNone(parse(normalize_order("Reinisea el PC")))

@@ -575,6 +575,8 @@ def execute(desktop, command, conversational=False, selection=None, policy=None,
     if not parsed:
         return "No entendí la orden. Escribe «ayuda» para ver los comandos disponibles."
     action, *args = parsed
+    if action == "compound":
+        return "Oí más de una acción. Pídeme cada una por separado; no ejecuté ninguna de esta frase."
     if action == "cancel_order":
         return "De acuerdo. Cancelé la orden pendiente."
     if action == "prohibit":

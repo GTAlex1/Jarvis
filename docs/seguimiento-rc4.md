@@ -40,3 +40,7 @@ La enumeración original solo exigía WS_VISIBLE y título. Ahora examina DWM, e
 ## Pantallas
 
 El analizador confundía una dirección del monitor con una posición de ventana. «Monitor de arriba» ahora usa la geometría relativa al monitor de la ventana. «Parte de arriba del monitor» usa la mitad superior del monitor actual. Se consultan coordenadas, áreas de trabajo, DPI e identificadores del dispositivo cuando están disponibles, con EDID opcional. Desde la bandeja se puede ver la distribución y asignar alias locales por identificador. Los modos clonados o controladores que no exponen una identidad única pueden limitar la asignación de alias. Pendiente validar el equipo de tres monitores, escalados distintos y reconexiones.
+
+## Órdenes compuestas
+
+Una orden con dos acciones identificables se rechaza completa, por escrito o por voz, y pide una por turno. «Y» por sí sola sigue siendo válida en nombres y en el comando de cierre con launcher asociado. El soporte de ejecución por lotes queda para automatizaciones, donde cada acción podrá confirmar permisos y resultados por separado. La detección depende de que la transcripción conserve la segunda acción, y se comprobará físicamente junto con el historial.
