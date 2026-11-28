@@ -83,3 +83,22 @@ class GameRegression(unittest.TestCase):
             launch.assert_not_called()
         finally:
             monitor.close()
+
+
+class PrivilegesRegression(unittest.TestCase):
+    def test_access_denied_reports_elevation_without_retrying(self):
+        from unittest.mock import patch
+        from jarvis import Desktop
+
+        desktop = Desktop.__new__(Desktop)
+        desktop.api = Mock()
+        desktop.api.PostMessageW.return_value = 0
+        desktop.select_window = lambda *_: (21, "HoYoPlay", "hyp")
+        desktop.window_label = lambda *args: "HoYoPlay"
+        desktop.instances = Mock()
+        desktop.instances.elevated.return_value = True
+        with patch("jarvis.c.get_last_error", create=True, return_value=5):
+            result = desktop.window_action("close", "hoyoplay")
+        self.assertEqual(result.reason, "acceso_denegado")
+        self.assertIn("permisos elevados", str(result))
+        desktop.api.PostMessageW.assert_called_once()

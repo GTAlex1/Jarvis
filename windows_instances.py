@@ -16,6 +16,11 @@ class WindowsInstances:
         self.times = bind(kernel, "GetProcessTimes", [w.HANDLE, *([c.POINTER(w.FILETIME)] * 4)], w.BOOL)
         self.processes = bind(kernel, "K32EnumProcesses",
                               [c.POINTER(w.DWORD), w.DWORD, c.POINTER(w.DWORD)], w.BOOL)
+        security = c.WinDLL("advapi32", use_last_error=True)
+        self.open_token = bind(security, "OpenProcessToken",
+                               [w.HANDLE, w.DWORD, c.POINTER(w.HANDLE)], w.BOOL)
+        self.token_info = bind(security, "GetTokenInformation",
+                               [w.HANDLE, c.c_int, w.LPVOID, w.DWORD, c.POINTER(w.DWORD)], w.BOOL)
         self.child_callback = c.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
         self.children = bind(user, "EnumChildWindows", [w.HWND, self.child_callback, w.LPARAM], w.BOOL)
 
@@ -62,6 +67,24 @@ class WindowsInstances:
             if found:
                 owner = found[0]
         return Running(owner.pid, owner.executable, self.window_aumid(handle) or owner.aumid, handle, owner.started)
+
+    def elevated(self, pid):
+        process = self.kernel.OpenProcess(0x1000, False, pid) if pid else None
+        if not process:
+            return None
+        token = w.HANDLE()
+        try:
+            if not self.open_token(process, 0x0008, c.byref(token)):  # TOKEN_QUERY
+                return None
+            try:
+                elevation, size = w.DWORD(), w.DWORD()
+                if self.token_info(token, 20, c.byref(elevation), c.sizeof(elevation), c.byref(size)):
+                    return bool(elevation.value)
+                return None
+            finally:
+                self.kernel.CloseHandle(token)
+        finally:
+            self.kernel.CloseHandle(process)
 
     def all(self):
         size = 512

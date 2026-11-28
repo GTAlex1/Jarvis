@@ -15,6 +15,7 @@ from lifecycle import LifecycleMonitor, product_owner
 from app_launch import LaunchMonitor, launch_verified, matches_identity
 from windows_catalog import catalog, start_application, valid_route, web_identity
 from windows_instances import WindowsInstances
+from windows_actions import window_denied
 from permissions import ALLOW, BLOCK, classify
 from voice_context import ContextOrder, ContextTitle, TARGET_ACTIONS
 from voice_authorization import ExitAction, LocalApproval, PowerAction, RejectedAction
@@ -442,7 +443,11 @@ class Desktop:
             catalog = self.index.entries if getattr(self, "lifecycle", None) else ()
             game = product_owner(owner, catalog) if owner and owner.started else None
             if not self.api.PostMessageW(handle, 0x0010, 0, 0):  # WM_CLOSE
-                raise c.WinError(c.get_last_error())
+                error = c.get_last_error()
+                if error == 5:
+                    pid = self.instances.owner(handle)
+                    return RejectedAction(window_denied(name, self.instances.elevated(pid)), "acceso_denegado")
+                raise c.WinError(error)
             if game:
                 include = launcher != "keep" and self.lifecycle_settings.allows(game, launcher == "associated")
                 authorized = lambda: self.lifecycle_settings.allows(game, launcher == "associated") and (
@@ -622,6 +627,12 @@ def execute(desktop, command, conversational=False, selection=None, policy=None,
         return error.clarification if conversational else str(error)
     except ValueError as error:
         return RejectedAction(str(error), "destino_o_entrada") if policy is not None else str(error)
+    except OSError as error:
+        if getattr(error, "winerror", None) == 1223:
+            return RejectedAction("Se canceló el permiso de Windows. La aplicación no se abrió.", "uac_cancelado")
+        if getattr(error, "winerror", None) in {5, 740}:
+            return RejectedAction("Windows no concedió los permisos necesarios para esa acción.", "acceso_denegado")
+        raise
 
 
 def main():

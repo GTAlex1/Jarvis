@@ -281,10 +281,11 @@ def start_application(app):
         if read_shortcut_url(Path(app.backing)) != route.value:
             raise OSError("El acceso directo cambió. Actualiza el catálogo y vuelve a intentarlo.")
     target = "shell:AppsFolder\\" + route.value if route.kind == "appsfolder" else route.value
+    options = {"show_cmd": 4} if app.game else {}  # SW_SHOWNOACTIVATE is a hint.
     if route.kind == "file":
-        os.startfile(target, cwd=str(Path(target).parent))
+        os.startfile(target, cwd=str(Path(target).parent), **options)
     else:
-        os.startfile(target)
+        os.startfile(target, **options)
 
 
 def catalog():
