@@ -144,6 +144,7 @@ class Resident:
             ("Iniciar con Windows", self.autostart, self.toggle_startup),
             ("Escucha permanente", self.voice_options.enabled, self.toggle_voice),
             ("Configuración de voz…", False, self.open_voice_settings),
+            ("Evaluar motores de voz…", False, lambda: start_process("--evaluar-voz")),
             ("Protección durante reproducción", self.voice_options.playback_guard, self.toggle_playback_guard),
             ("Voz en español", self.voice_options.language == "es", self.use_spanish),
             ("Voz en inglés…", self.voice_options.language == "en", self.use_english),
@@ -766,14 +767,14 @@ class Resident:
         self.refresh_update()
 
 
-def restart_process():
+def start_process(*arguments):
     env = os.environ.copy()
     if getattr(sys, "frozen", False):
         env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
         args = [sys.executable]
     else:
         args = [sys.executable, str(Path(__file__).with_name("jarvis_gui.py"))]
-    subprocess.Popen(args, env=env, shell=False)
+    subprocess.Popen([*args, *arguments], env=env, shell=False)
 
 
 def run_primary(create_panel, background):
@@ -831,7 +832,7 @@ def launch(create_panel, background):
         sleep(0.15)
     if restart:
         try:
-            restart_process()
+            start_process()
         except OSError as error:
             messagebox.showerror("JARVIS", f"No se pudo reiniciar JARVIS.\n{error}")
             return 1

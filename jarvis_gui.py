@@ -419,6 +419,10 @@ def main():
     if sys.platform != "win32":
         print("JARVIS necesita Windows 10 u 11 para controlar el escritorio.")
         return 1
+    if sys.argv[1:] == ["--evaluar-voz"]:
+        from voice_lab import run_lab
+
+        return run_lab()
     if len(sys.argv) == 4 and sys.argv[1] == "--diagnostico-voz":
         from voice_probe import report
 

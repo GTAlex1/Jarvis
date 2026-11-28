@@ -40,3 +40,13 @@ class SemanticReliability(unittest.TestCase):
                 turn = service.interpret(transcript, Dialogue(), VoiceSettings(), 0, "owner", b"pcm")
             self.assertIn("abrir o cerrar", turn.speech)
             service.submit.assert_not_called()
+
+
+class VoiceLabTest(unittest.TestCase):
+    def test_accuracy_and_opposite_action_are_reported_independently(self):
+        from voice_lab import measure, summary
+
+        result = measure("Abre Spotify", b"same PCM", lambda clip: "Cierra Spotify")
+        self.assertEqual((result.errors, result.words, result.intent_hit, result.target_hit, result.opposite),
+                         (1, 2, False, True, True))
+        self.assertIn("verbos opuestos 1", summary([result]))
