@@ -1,6 +1,7 @@
 """Read local launcher metadata. Hand off through registered routes or existing shortcuts."""
 import configparser
 from dataclasses import replace
+from hashlib import sha256
 import json
 import os
 from pathlib import Path, PureWindowsPath
@@ -141,7 +142,11 @@ def classify_shortcuts(rows):
         if launcher and (product_arguments or (key in GAME_STORES and launcher not in {"riot", "hoyoplay"})):
             note = "Si el cliente muestra la ficha, pulsa Jugar para iniciar el juego." if launcher in {
                 "riot", "hoyoplay", "xbox"} else ""
-            yield game_app(name, launcher, Identity("shortcut", path), note=note, backing=path)
+            entry = game_app(name, launcher, Identity("shortcut", path), note=note, backing=path)
+            if launcher in {"riot", "hoyoplay"}:
+                entry = replace(entry, evidence=(*entry.evidence,
+                    Identity("client_target", target), Identity("client_args_sha256", sha256(args.encode()).hexdigest())))
+            yield entry
         elif launcher in {"riot", "hoyoplay"} and key in GAME_STORES:
             # A generic client link with a game's filename is only a manual route.
             yield game_app(name, launcher, Identity("provider_client", "shortcut|" + path),

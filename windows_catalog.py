@@ -1,4 +1,5 @@
 """Discover Windows applications without using input as a shell command."""
+from hashlib import sha256
 import json
 import os
 from pathlib import Path, PureWindowsPath
@@ -263,6 +264,35 @@ def valid_route(app):
     return False
 
 
+def inspect_shortcut(path):
+    system = Path(os.environ["SystemRoot"]) / "System32"
+    powershell = system / "WindowsPowerShell/v1.0/powershell.exe"
+    command = (
+        "[Console]::OutputEncoding = [Text.Encoding]::UTF8; "
+        "$ErrorActionPreference='Stop'; "
+        "$link=(New-Object -ComObject WScript.Shell).CreateShortcut($env:JARVIS_GAME_SHORTCUT); "
+        "@{Target=$link.TargetPath; Arguments=$link.Arguments} | ConvertTo-Json -Compress"
+    )
+    try:
+        result = subprocess.run([str(powershell), "-NoProfile", "-NonInteractive", "-Command", command],
+                                env=dict(os.environ, JARVIS_GAME_SHORTCUT=path), capture_output=True,
+                                encoding="utf-8-sig", check=True, timeout=6, creationflags=subprocess.CREATE_NO_WINDOW)
+        data = json.loads(result.stdout)
+        return data["Target"], data["Arguments"]
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
+        raise OSError("No pude comprobar el acceso directo del juego. Actualiza el catálogo.") from error
+
+
+def verify_product_link(app, inspect=inspect_shortcut):
+    evidence = {item.kind: item.value for item in app.evidence}
+    if "client_target" not in evidence:
+        return
+    target, arguments = inspect(app.route.value)
+    if (PureWindowsPath(existing_exe(target)) != PureWindowsPath(evidence["client_target"])
+            or sha256((arguments or "").encode()).hexdigest() != evidence.get("client_args_sha256")):
+        raise OSError("El acceso directo al producto cambió. Actualiza el catálogo y vuelve a intentarlo.")
+
+
 def start_application(app):
     if not valid_route(app):
         raise OSError("La ruta de la aplicación ya no está disponible o no es compatible.")
@@ -277,6 +307,8 @@ def start_application(app):
             raise OSError("La instalación de Riot cambió. Actualiza el catálogo.")
         target, arguments = entry
         return os.startfile(target, arguments=arguments, cwd=str(PureWindowsPath(target).parent), show_cmd=4)
+    if route.kind == "shortcut" and app.game:
+        verify_product_link(app)
     if route.kind == "uri" and app.backing and app.backing.casefold().endswith(".url"):
         if read_shortcut_url(Path(app.backing)) != route.value:
             raise OSError("El acceso directo cambió. Actualiza el catálogo y vuelve a intentarlo.")

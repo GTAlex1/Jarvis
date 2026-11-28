@@ -3,7 +3,7 @@ from difflib import SequenceMatcher
 import re
 import unicodedata
 
-from commands import WAKE_PREFIX, compound_order, prohibition, target_name
+from commands import ENGLISH_REQUEST, WAKE_PREFIX, compound_order, prohibition, target_name
 
 from intent_words import colloquial_verb
 
@@ -30,16 +30,16 @@ def normalize_order(text):
     text = WAKE_PREFIX.sub("", original.strip(" ¿?¡!.,"))
     if text in REACTIONS:
         return text
-    unwrapped = REQUEST.sub("", text)
+    unwrapped = ENGLISH_REQUEST.sub("", REQUEST.sub("", text))
     if prohibition(unwrapped) or compound_order(unwrapped):
         return unwrapped
     if UNSAFE.search(text):
         return ""
-    requested = REQUEST.match(text)
+    requested = REQUEST.match(text) or ENGLISH_REQUEST.match(text)
     if "?" in original and not requested and text != "que puedes hacer":
         return ""
-    text = REQUEST.sub("", text)
-    text = re.sub(r"[, ]+por favor$|[, ]+porfa$", "", text).strip()
+    text = ENGLISH_REQUEST.sub("", REQUEST.sub("", text))
+    text = re.sub(r"[, ]+(?:por favor|porfa|please)$", "", text).strip()
     word, separator, target = text.partition(" ")
     base = colloquial_verb(word)
     if base == "pon":

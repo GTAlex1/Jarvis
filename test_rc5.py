@@ -105,3 +105,19 @@ class MonitorFrameTest(unittest.TestCase):
         explicit = parse("Mueve Discord al monitor de arriba del monitor actual")[-1]
         self.assertEqual(explicit, ("relative_current", "top"))
         self.assertIsNone(select_display(displays, explicit, reference_screen(explicit, 1)))
+
+
+class GameRouteTest(unittest.TestCase):
+    def test_product_shortcut_changed_to_generic_is_rejected(self):
+        from game_providers import classify_shortcuts
+        from windows_catalog import verify_product_link
+
+        client = r"D:\Games\HoYoPlay\hyp.exe"
+        row = {"Name": "Honkai Star Rail", "Path": r"D:\Inicio\Honkai Star Rail.lnk",
+               "Target": client, "Arguments": "--gamebiz=hkrpg_global"}
+        with patch("game_providers.existing_exe", return_value=client):
+            game, = classify_shortcuts([row])
+        with patch("windows_catalog.existing_exe", return_value=client):
+            verify_product_link(game, lambda path: (client, row["Arguments"]))
+            with self.assertRaisesRegex(OSError, "cambió"):
+                verify_product_link(game, lambda path: (client, ""))

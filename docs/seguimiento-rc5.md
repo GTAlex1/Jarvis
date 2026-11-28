@@ -25,3 +25,9 @@ WASAPI loopback puede entregar una referencia sincronizable del sonido reproduci
 ## Pantallas
 
 En rc.4 «arriba» tomaba como referencia la ventana. Si Discord estaba en el monitor derecho y la pantalla superior solo cubría la principal, no existía un monitor directamente encima de Discord. La frase sin calificador se refiere ahora a la pantalla principal. «Monitor de arriba del monitor actual» toma como referencia la ventana. «Mitad superior del monitor actual» es una región en esa misma pantalla. La dirección se comprueba con bordes y solapamiento, sin elegir una diagonal arbitraria. JARVIS informa del rectángulo real tras mover o maximizar. Se conservan mapa y alias.
+
+## Videojuegos
+
+El FAQ oficial de Riot confirma que los accesos de escritorio abren primero la ficha del juego y requieren pulsar **Jugar**. La ruta registrada de producto sigue usando Riot Client y comunica desde el primer mensaje la intervención necesaria. Para HoYoPlay se conserva la entrada de escritorio del producto que haya creado el cliente; JARVIS verifica que no haya cambiado a una entrada genérica desde la indexación. Si solo hay acceso genérico se indica «Jugar» desde el primer mensaje. El proceso real del juego, no el cliente, es la comprobación del arranque. No se encontró una vía documentada y verificada que permita omitir esos pasos en el equipo de pruebas.
+
+Fuentes: [Riot Client FAQ](https://support.riotgames.com/en-us/riot/client/riot-client-faq), [ayuda de HoYoPlay](https://support.hoyoverse.com/hc/en-us/articles/52362516439577-What-should-I-do-if-I-encounter-issues-with-the-HoYoPlay-launcher).

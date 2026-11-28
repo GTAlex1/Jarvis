@@ -150,8 +150,12 @@ class LaunchMonitor:
             return f"El cliente ya está abierto. {app.note} Comprobaré «{app.name}» en segundo plano."
         if app.game and matching:
             return f"El proceso de «{app.name}» ya está iniciándose. Comprobaré su ventana."
+        if app.route.kind == "provider_client":
+            return f"Solicité abrir el cliente de «{app.name}». {app.note} El juego aún no está confirmado."
+        if app.route.kind == "riot_product":
+            return f"Solicité la ficha de «{app.name}» en Riot Client. Pulsa Jugar. Comprobaré el arranque."
         if app.game and app.note:
-            return f"Solicité abrir «{app.name}». {app.note} Comprobaré el arranque en segundo plano."
+            return f"Envié el acceso del producto «{app.name}» al cliente. {app.note} Comprobaré el arranque."
         return f"Solicité abrir «{app.name}». Comprobaré el arranque en segundo plano."
 
     def run(self):
