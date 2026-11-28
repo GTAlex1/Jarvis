@@ -48,7 +48,7 @@ class VoiceServiceTest(unittest.TestCase):
         detector = Mock()
         detector.feed.return_value = b"tail"
         recognizer = Mock()
-        recognizer.feed.return_value = Transcript("abre spotify", 0.96, SAMPLE)
+        recognizer.feed.return_value = Transcript("abre spotify", 0.96, SAMPLE, (("abre", 0, 0.3, 0.99), ("spotify", 0.3, 0.7, 0.93)))
 
         def read():
             if capture.read.call_count == 1:

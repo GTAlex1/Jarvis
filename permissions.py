@@ -74,7 +74,10 @@ class SecurityPolicy:
             return BLOCK
         base = PRESETS.get(self.mode, PRESETS["Equilibrado"])
         method = self.rules.get(category, base.get(category, ALLOW)) if self.mode == "Personalizado" else base.get(category, ALLOW)
-        if CATEGORIES[category].require_local and method not in LOCAL:
+        independent = CATEGORIES[category].require_local or (
+            category == "power" and not self.biometrics
+        )
+        if independent and method not in LOCAL:
             return BUTTON
         return method
 

@@ -15,3 +15,9 @@ La bandeja incluye «Evaluar motores de voz…». Pausa la escucha permanente, e
 ## Destinos en otros idiomas
 
 La búsqueda contextual compara variantes aproximadas exclusivamente después de identificar el operador. Si está instalado el modelo inglés, se analiza solo el tramo del nombre, con una pasada libre y otra de candidatos. Una coincidencia alternativa requiere confirmación, incluso si hay una sola aplicación. Una palabra insegura exige confirmación aunque el texto coincida exactamente con el catálogo. Las transcripciones físicas publicadas se reproducen como entradas sintéticas de texto; comprobar que el micrófono entrega esos nombres sigue pendiente.
+
+## Discord y audio de teléfonos
+
+Una variante débil de activación se descarta si coincide con reproducción. Con biometría desactivada, una orden que cambia el escritorio o una confirmación verbal durante reproducción medida pide una intervención nueva, incluso si la transcripción es clara. Apagado y reinicio conservan un control local por botón si la biometría está desactivada y el perfil solo pedía confirmación verbal o ninguna. No se imponen códigos para las acciones habituales.
+
+WASAPI loopback puede entregar una referencia sincronizable del sonido reproducido por el PC. La cancelación de eco necesita medir retardo y doble habla, y una referencia de Windows no contiene el sonido acústico de otro dispositivo. Se mantiene la captura compartida, sin modificar Discord ni abrir un flujo loopback. Otras voces y un teléfono siguen pudiendo activar el detector, especialmente con biometría desactivada. Los niveles de salida son indicios, no prueba de origen ni de identidad.

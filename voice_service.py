@@ -16,7 +16,7 @@ from voice_adaptation import Adaptation
 from voice_intent import OPPOSITES, alternative_transcripts, contradictory, verb_evidence
 from voice_context import ContextOrder, TARGET_ACTIONS, foreign_name_hypotheses, hypotheses, target_audio, target_words
 import english_voice
-from call_audio import PlaybackActivity, contaminated
+from call_audio import PlaybackActivity, needs_clean_turn
 from windows_audio import playback_meter
 from dialogue import STOP, Dialogue, SelectedCommand, Turn, split_speech
 from speech_cancel import SpeechCancellation
@@ -499,6 +499,10 @@ class VoiceService:
             try:
                 transcript = exchange.feed(pcm, now)
                 if not was_listening and exchange.active is not None:
+                    if getattr(detector, "weak", False) is True and playback.overlapped(now):
+                        self.trace("activación", "variante_durante_reproduccion")
+                        exchange.reset()
+                        continue
                     self.stage_session += 1
                     self.trace("activación", "reconocida")
                     owner = None
@@ -533,8 +537,9 @@ class VoiceService:
                 mixed = playback.overlapped(now)
             if mixed:
                 self.trace("audio", "reproduccion_simultanea")
-            reviewed = bool(dialogue.pending or dialogue.verbal or (intent and classify(intent) != "query"))
-            if reviewed and contaminated(transcript, mixed, bool(dialogue.pending or dialogue.verbal)) and not safe_stop:
+            choosing = bool(dialogue.pending or dialogue.verbal)
+            action = bool(intent and classify(intent) != "query")
+            if not safe_stop and needs_clean_turn(transcript, mixed, self.biometrics, action, choosing):
                 self.trace("audio", "reproduccion_simultanea_orden_incierta")
                 dialogue.clear()
                 owner = None

@@ -73,3 +73,16 @@ class ContextualNameTest(unittest.TestCase):
         self.assertEqual(resolve(ContextTitle("Spotify", target_uncertain=True), ("Spotify",), lookup),
                          (("Spotify",), True))
         self.assertEqual(resolve(ContextTitle("taza", secondary="Spotify"), ("Spotify",), lookup), ((), False))
+
+
+class PlaybackSecurityTest(unittest.TestCase):
+    def test_clear_playback_cannot_authorize_desktop_action_with_biometrics_off(self):
+        from call_audio import needs_clean_turn
+        from permissions import BUTTON, SecurityPolicy
+
+        words = Transcript("abre Spotify", 0.99, words=(("abre", 0, 1, .99), ("spotify", 1, 2, .99)))
+        self.assertTrue(needs_clean_turn(words, True, False, True))
+        self.assertTrue(needs_clean_turn(words, True, False, False, choosing=True))
+        self.assertFalse(needs_clean_turn(words, True, True, True))
+        self.assertFalse(needs_clean_turn(words, False, False, True))
+        self.assertEqual(SecurityPolicy("Libertad", False).method("power"), BUTTON)

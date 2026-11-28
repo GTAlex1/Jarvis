@@ -1,7 +1,7 @@
 """Assess the spoken operator independently of the application it names."""
 import json
 
-from commands import ACTIONS, clean, parse
+from commands import ACTIONS, ENGLISH_REQUEST, clean, parse
 from command_language import REQUEST
 from intent_words import colloquial_verb
 from wake_word import BYTES_PER_SECOND, RATE
@@ -15,7 +15,7 @@ def verb_evidence(transcript, action):
         return 0.0
     words = [clean(word[0]) for word in transcript.words]
     phrase = " ".join(words)
-    if prefix := REQUEST.match(phrase):
+    if prefix := REQUEST.match(phrase) or ENGLISH_REQUEST.match(phrase):
         index = len(prefix[0].split())
     else:
         index = 0

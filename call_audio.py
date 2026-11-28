@@ -43,3 +43,10 @@ def contaminated(transcript, playback, confirmation=False):
     minimum = 0.65 if confirmation else 0.52
     return (transcript.confidence < threshold
             or any(word[3] < minimum for word in transcript.words))
+
+
+def needs_clean_turn(transcript, playback, verified_required, action, choosing=False):
+    """Playback peaks cannot identify a speaker, even with clean words."""
+    if not playback or not (action or choosing):
+        return False
+    return not verified_required or contaminated(transcript, playback, choosing)
