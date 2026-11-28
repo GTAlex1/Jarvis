@@ -19,6 +19,7 @@ from call_audio import PlaybackActivity, contaminated
 from windows_audio import playback_meter
 from dialogue import STOP, Dialogue, SelectedCommand, Turn, split_speech
 from speech_cancel import SpeechCancellation
+from wake_word import BYTES_PER_SECOND
 from audio_input import CaptureError, DefaultInputChanged, capture_input, input_devices, reject_recognition
 from voice_audio import installed_voices, speak
 from voice_diagnostics import LOG, configure as configure_log
@@ -516,7 +517,13 @@ class VoiceService:
                 text in STOP or text in CANCEL_ORDERS or text in {"deten la operacion", "cancela la orden", "no confirmo la orden"} or
                 (following and text in {"no", "no gracias", "no, gracias", "no cancela la orden"})
             )
-            mixed = playback.overlapped(now)
+            if transcript.words:
+                origin = now - len(exchange.audio) / BYTES_PER_SECOND
+                mixed = playback.overlapped(now, origin + transcript.words[0][1], origin + transcript.words[-1][2])
+            else:
+                mixed = playback.overlapped(now)
+            if mixed:
+                self.trace("audio", "reproduccion_simultanea")
             intent = parse(normalize_order(transcript.text))
             reviewed = bool(dialogue.pending or dialogue.verbal or (intent and classify(intent) != "query"))
             if reviewed and contaminated(transcript, mixed, bool(dialogue.pending or dialogue.verbal)) and not safe_stop:

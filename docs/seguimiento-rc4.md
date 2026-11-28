@@ -26,3 +26,9 @@ Punto de partida: rc.3 publicada y revisión documental posterior en la rama de 
 - La interpretación ya reconocía «quítame» si llegaba bien transcrito. Se cubren formas coloquiales cercanas sin convertir sustantivos de aplicación en verbos. No se determinó cómo se transcribió el fallo físico.
 - Las gramáticas dinámicas de Vosk no añaden palabras fuera de su diccionario acústico. Si ya está instalado el modelo inglés local, una segunda lectura de la parte pronunciada como nombre puede añadir candidatos para «abre» en español. Se usa únicamente con una intención inequívoca, aplica un mínimo de similitud acústico-textual y obliga a confirmar coincidencias aproximadas. Si falta el modelo o los tiempos de palabra, sigue funcionando la resolución española.
 - Se mantiene el motor base que dio mejor resultado en rc.3. Falta repetir con hablantes reales, acento andaluz y la RX 7700 XT.
+
+## Llamadas y voz simultánea
+
+- Se compara el medidor de salida con el intervalo de palabras que reconoce el motor. Antes, había una ventana fija y un pico de audio anterior podía penalizar otra intervención. La señal de salida se anota por separado de activación, confianza, biometría e intención en el diagnóstico local.
+- Microsoft ofrece WASAPI loopback como referencia PCM para AEC y una interfaz de AEC cuando el endpoint y el controlador la soportan. Sin validar sincronía, doble habla y latencia con micrófonos reales, esta revisión conserva el medidor de nivel y la captura compartida. No cambia dispositivos de Discord ni añade una captura de audio de salida.
+- Quedan por medir reconocimiento propio durante la doble habla, activaciones accidentales y órdenes ajenas con auriculares y altavoces.

@@ -15,7 +15,7 @@ class PlaybackActivity:
     def __init__(self, meter=None):
         self.meter = meter
         self.next_read = 0.0
-        self.recent = deque(maxlen=20)
+        self.recent = deque(maxlen=72)
 
     def observe(self, now):
         if self.meter and now >= self.next_read:
@@ -27,9 +27,12 @@ class PlaybackActivity:
             if peak is not None:
                 self.recent.append((now, peak))
 
-    def overlapped(self, now):
-        # Two readings over the threshold avoid using a sole click as evidence.
-        return sum(peak >= 0.035 for instant, peak in self.recent if now - instant <= 1.15) >= 2
+    def overlapped(self, now, start=None, end=None):
+        # Require two readings inside the speech interval with a bounded margin
+        # for capture latency. An earlier peak no longer affects a new turn.
+        begin = now - 1.15 if start is None else max(now - 10, start - 0.16)
+        finish = now if end is None else min(now, end + 0.16)
+        return sum(peak >= 0.035 for instant, peak in self.recent if begin <= instant <= finish) >= 2
 
 
 def contaminated(transcript, playback, confirmation=False):

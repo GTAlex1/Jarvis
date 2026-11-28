@@ -129,3 +129,15 @@ class SpokenTargetRegression(unittest.TestCase):
         self.assertEqual(result, (game,))
         self.assertTrue(approximate)
         self.assertFalse(resolve(ContextTitle("discord", ("Epic Games",)), [game], labels)[0])
+
+
+class ConversationAudioRegression(unittest.TestCase):
+    def test_output_before_intervention_does_not_penalize_a_clear_order(self):
+        from call_audio import PlaybackActivity
+
+        monitor = PlaybackActivity()
+        monitor.recent.extend(((3.7, 0.18), (3.9, .15), (4.2, 0.0), (4.4, .05), (4.6, 0)))
+        self.assertTrue(monitor.overlapped(4.8))
+        self.assertFalse(monitor.overlapped(4.8, 4.3, 4.7))
+        monitor.recent.append((4.7, .2))
+        self.assertTrue(monitor.overlapped(4.8, 4.3, 4.7))
