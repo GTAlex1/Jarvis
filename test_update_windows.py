@@ -102,9 +102,10 @@ class PackagedUpdateTest(unittest.TestCase):
     def exercise_direct_upgrade(self, env, version, digest, closes_with_window=False):
         old_exe = Path(os.environ[env])
         self.assertEqual(hashlib.sha256(old_exe.read_bytes()).hexdigest(), digest)
-        legacy = {}
+        filename = str(Path(__file__).with_name(f"updater-{version}.py"))
+        legacy = {"__file__": filename}
         old_source = subprocess.check_output(["git", "show", f"v{version}:updater.py"])
-        exec(compile(old_source, f"updater-{version}.py", "exec"), legacy)
+        exec(compile(old_source, filename, "exec"), legacy)
         self.assertLessEqual(Path("dist/JARVIS.exe").stat().st_size, legacy["MAX_SIZE"])
 
         folder = Path(tempfile.mkdtemp(prefix="JARVIS actualización directa "))

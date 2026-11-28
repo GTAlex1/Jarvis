@@ -55,4 +55,6 @@ Una orden con dos acciones identificables se rechaza completa, por escrito o por
 
 ## Validación automatizada
 
-Linux con Python 3.12: 149 pruebas descubiertas, 132 aprobadas y 17 omitidas por plataforma o modelo opcional. La comparación reproducible de PocketSphinx y Vosk obtuvo 8/10 en ambas candidatas; sigue pendiente medir hablantes reales y GPU. [Datos y condiciones](evaluacion-motores.md)
+Linux con Python 3.12 y ambos modelos locales: 149 pruebas descubiertas, 133 aprobadas y 16 omitidas por plataforma. La comparación reproducible de PocketSphinx y Vosk obtuvo 8/10 en ambas candidatas; sigue pendiente medir hablantes reales y GPU. [Datos y condiciones](evaluacion-motores.md)
+
+La primera ejecución de Windows pasó 141 pruebas y empaquetado. El banco de actualización falló al importar el código del actualizador rc.3 sin __file__; se ajustó la prueba para reproducir la carga de un módulo real.
