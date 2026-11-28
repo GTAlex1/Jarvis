@@ -55,10 +55,12 @@ Roles previstos: Founder, Developer, Moderator, Zero Division, Nexora Insider, E
 
 | Versión | Alcance |
 | --- | --- |
-| 0.7.0 | Cambio de marca a Nexora, rediseño inspirado en Apple Liquid Glass y beta cerrada oficial. |
+| 0.7.0 | Cambio de marca a Nexora Assistant, rediseño inspirado en Apple Liquid Glass, identidad visual oficial y beta cerrada oficial. |
 | 0.7.1 | HUD flotante, animaciones, indicadores e infraestructura para subtítulos y superposiciones. |
 | 0.7.2 | Accesibilidad, dictado, control avanzado por voz y reconocimiento avanzado de variedades lingüísticas. Se evaluará la palabra de activación personalizable. |
 | 0.7.3 | Instalador oficial Nexora-Setup.exe y distribución Nexora-Portable.exe. |
+
+Para 0.7.0 se planifica «Nexora» como activación principal, se evaluará «Hey, Nexora» y se podrá ofrecer compatibilidad temporal con «Jarvis». Se diseñarán seis iconos de estado basados en la mascota oficial, distinguibles por expresiones, símbolos y colores, con paletas accesibles y personalizables.
 
 El instalador contempla dependencias y modelos automáticos, migración desde JARVIS, accesos directos, inicio opcional, actualizaciones, reparación, desinstalación y elección sobre conservar o borrar datos. Se prioriza instalar sin administración cuando sea viable y se evaluará la firma digital.
 
