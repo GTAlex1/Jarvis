@@ -35,3 +35,12 @@ Fuentes: [Riot Client FAQ](https://support.riotgames.com/en-us/riot/client/riot-
 ## Historial y diagnóstico
 
 La sesión muestra la voz original, texto normalizado cuando difiere, cada intención detectada, candidatos y destino confirmado. Una negación o petición compuesta genera un resultado sin ejecución; se indica el rechazo de verbos ambiguos. El seguimiento distingue un arranque verificado de una solicitud al cliente. El diagnóstico exportable conserva etapas y categorías sin transcripciones, grabaciones ni firmas biométricas.
+
+## Protocolo físico de rc.5
+
+1. Actualiza desde rc.4 en Experimental y comprueba canal, micrófono, ajustes, perfil Libertad y biometría.
+2. Escribe y di «abre la calculadora y cierre Spotify», «cierra Spotify y abre» y «no cierre se Spotify». Verifica que no cambia ninguna app y que el historial distingue las acciones. Si una elección de verbo es incierta, un «sí» no debe ejecutar la orden.
+3. Usa el laboratorio de voz con los siete nombres del informe y repite cada uno con abrir y cerrar, habla natural y a velocidad normal. Conserva las grabaciones localmente si decides hacerlas con otra herramienta; comparte solo resultados o transcripciones que elijas.
+4. En Discord, con auriculares y luego altavoces, prueba tu voz, otra persona y un vídeo desde el teléfono. Registra por separado activación, transcripción, autorización y ejecución. Comprueba el caso con biometría activada y desactivada solo con acciones inocuas. Verifica que apagar o reiniciar sin biometría exige confirmación local.
+5. Desde la pantalla derecha, prueba «monitor de arriba», «monitor de arriba del monitor actual», «mitad superior del monitor actual» y un alias. Coteja el rectángulo reportado y las ventanas en Alt+Tab.
+6. Comprueba Valorant, Genshin y Honkai con y sin el cliente abierto. Anota cuándo requiere pulsar **Jugar** y cuándo se confirma el proceso real. Repite Epic, Steam y la PWA; comprueba UAC y que las descargas del launcher se conservan.

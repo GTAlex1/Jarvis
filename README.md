@@ -79,7 +79,7 @@ Elige **Canal estable** o **Canal experimental** en la bandeja. Para llegar desd
 
 ## Catálogo de aplicaciones y juegos
 
-La candidata **0.6.5-rc.4** conserva aplicaciones de Inicio, Microsoft Store, el escritorio, el registro y tus carpetas portables. El catálogo funciona en segundo plano, incluso con el panel oculto. Usa **Aplicaciones** para ver el catálogo, **Ventanas** para ver lo que está abierto y `actualiza aplicaciones` después de instalar o desinstalar algo. El catálogo incluye accesos PWA con identidad propia. Consulta el resultado posterior con «estado del arranque». Para añadir una carpeta de otro disco, usa **Añadir carpeta de aplicaciones…** en la bandeja.
+La candidata **0.6.5-rc.5** conserva aplicaciones de Inicio, Microsoft Store, el escritorio, el registro y tus carpetas portables. El catálogo funciona en segundo plano, incluso con el panel oculto. Usa **Aplicaciones** para ver el catálogo, **Ventanas** para ver lo que está abierto y `actualiza aplicaciones` después de instalar o desinstalar algo. El catálogo incluye accesos PWA con identidad propia. Consulta el resultado posterior con «estado del arranque». Para añadir una carpeta de otro disco, usa **Añadir carpeta de aplicaciones…** en la bandeja.
 
 Puedes probar `abre el visual`, `abre el navegador`, `pon el honkai en la segunda pantalla` o `open the calculator` con los nombres y alias que ofrezca tu instalación. JARVIS te pedirá elegir si hay varios destinos o si reconoce un nombre aproximado. Los launchers pueden requerir sesión, actualización o pulsar **Jugar**. JARVIS comprueba el cierre de juegos y conserva el cliente si desconoce su actividad. [Gestión de launchers](docs/gestion-launchers.md) JARVIS distingue entre solicitar el arranque y observar el juego abierto.
 
@@ -148,3 +148,5 @@ Las pruebas que requieren tu equipo están en la [lista de comprobación manual]
 El ejecutable incluye las dependencias y los modelos esenciales. El reconocimiento y los comandos funcionan localmente en CPU. Consulta los [requisitos del proyecto](AGENTS.md) y la [hoja de ruta](ROADMAP.md) y el [historial de cambios](CHANGELOG.md).
 
 La rc.4 mejora la detección de pantallas y ventanas, el diagnóstico de permisos y las negaciones. Las órdenes con dos acciones reconocidas se solicitan por separado. [Seguimiento y pruebas físicas](docs/seguimiento-rc4.md)
+
+La rc.5 requiere que la orden especifique claramente si se quiere abrir o cerrar y permite comparar motores localmente desde la bandeja. Usa «monitor de arriba» para referirte a la pantalla principal y «mitad superior del monitor actual» para colocar la ventana sin cambiar de pantalla. [Seguimiento y verificación](docs/seguimiento-rc5.md)

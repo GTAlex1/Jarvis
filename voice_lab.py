@@ -181,7 +181,7 @@ def run_lab():
             return
         button.configure(state="disabled")
         status.configure(text="Escuchando durante seis segundos. Di la frase ahora.")
-        Thread(target=work, args=(phrase, binary, weights, gpu.get()), daemon=True).start()
+        Thread(target=work, args=(phrase, binary, weights, gpu.get())).start()
 
     def close():
         stop.set()

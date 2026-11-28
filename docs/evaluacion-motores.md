@@ -37,3 +37,21 @@ Mismo corpus de diez clips sintéticos y mismo entorno Linux. Las prohibiciones 
 | rc.4 | 8/10 | 869 ms | 7,33 s | 184,8 MiB |
 
 Dos solicitudes de reinicio del corpus quedaron sin reconocer en ambas revisiones. La medición no representa variabilidad de hablantes ni latencia de una segunda lectura bilingüe. La lectura opcional del nombre requiere el modelo inglés de Vosk, de 41 MB comprimidos, ya disponible desde el menú de idioma. El modelo se ejecuta localmente y se libera tras inactividad. [Licencia y catálogo de modelos](https://alphacephei.com/vosk/models)
+
+## Selección para rc.5
+
+| Motor | Evaluación técnica y distribución |
+| --- | --- |
+| PocketSphinx + Vosk | Siguen a cargo de activación y transcripción. Diccionario limitado por modelo; los modelos pequeños de español e inglés que usa JARVIS se ofrecen bajo Apache 2.0. La revisión de verbos y nombres es selectiva, con la misma captura en memoria. |
+| Whisper (OpenAI) | Modelos y código bajo MIT. Multilingüe; los pesos oficiales van de Tiny a Large. PyTorch añade tamaño y requisitos. No se empaqueta en esta revisión. |
+| faster-whisper | Código MIT. CTranslate2 admite CPU int8; sus instrucciones de GPU están orientadas a CUDA. La referencia anterior en CPU no justificó reemplazar Vosk. |
+| whisper.cpp | Código MIT, cuantización para CPU y backend Vulkan compatible si el binario y el controlador lo ofrecen. La comparación anterior con Tiny no justificó reemplazar Vosk. Es el motor opcional del laboratorio. |
+| Sherpa-ONNX | Código Apache 2.0; contiene modelos diferentes y cada peso tiene sus propios términos. Se evaluó documentalmente. ONNX Runtime ofrece DirectML en Windows como proveedor general, pero eso no confirma que una compilación específica de Sherpa-ONNX o un modelo concreto lo admita. No se midió ni se empaqueta. |
+
+Fuentes: [PocketSphinx](https://github.com/cmusphinx/pocketsphinx), [Vosk](https://alphacephei.com/vosk/models), [Whisper](https://github.com/openai/whisper), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Sherpa-ONNX](https://k2-fsa.github.io/sherpa/onnx/), [DirectML](https://onnxruntime.ai/docs/execution-providers/DirectML-ExecutionProvider.html).
+
+### Medición sintética de rc.5
+
+El banco acústico produjo **8/10, mediana 701 ms, 6,59 s de CPU y pico de 184 MiB** en esta ejecución sobre Linux. Incluye activación y análisis de transcripciones, antes de autorización y ejecución. Dos órdenes de reinicio quedaron sin reconocer, como en rc.4. El resultado no permite atribuir la mediana menor a un cambio concreto ni extrapolar a Windows, voces con distintos acentos, micrófonos o GPU.
+
+Usa **Evaluar motores de voz…** en la bandeja para probar el mismo audio con ambos motores sin iniciar acciones. Desactiva la escucha permanente durante la sesión. Registra varias repeticiones por orden, con nombres distintos y con verbos opuestos, incluyendo casos negativos. Para probar la Radeon, selecciona una compilación local de whisper.cpp con Vulkan y compárala con CPU usando los mismos pesos. Mide VRAM, uso de GPU y FPS externamente: el laboratorio muestra latencia y precisión, y el proceso de carga de whisper.cpp está incluido en su latencia por clip. El resultado real del equipo del propietario está pendiente.

@@ -42,7 +42,7 @@ Si necesitas distinguir problemas del controlador y del reconocimiento, abre `%L
 
 ## Catálogo de aplicaciones y videojuegos
 
-La candidata **0.6.5-rc.4** conserva un catálogo de Windows, tiendas, accesos locales y carpetas portables. Di `actualiza aplicaciones` tras instalar un programa o configura una carpeta desde la bandeja. Si el launcher requiere pulsar **Jugar**, JARVIS deja el arranque del juego sin confirmar. Si hay varias coincidencias, puedes elegir una por nombre o número.
+La candidata **0.6.5-rc.5** conserva un catálogo de Windows, tiendas, accesos locales y carpetas portables. Di `actualiza aplicaciones` tras instalar un programa o configura una carpeta desde la bandeja. Si el launcher requiere pulsar **Jugar**, JARVIS deja el arranque del juego sin confirmar. Si hay varias coincidencias, puedes elegir una por nombre o número.
 
 Consulta la [cobertura y restricciones por proveedor](https://github.com/GTAlex1/Jarvis/blob/dev/0.6.5-universal-apps/docs/catalogo-aplicaciones.md) y la [lista de pruebas físicas](https://github.com/GTAlex1/Jarvis/blob/dev/0.6.5-universal-apps/Guia.md#validación-física-de-065).
 
@@ -79,3 +79,5 @@ La [guía de desarrollo](https://github.com/GTAlex1/Jarvis/blob/main/Guia.md) ex
 Consulta el [historial de cambios](https://github.com/GTAlex1/Jarvis/blob/main/CHANGELOG.md) y la [hoja de ruta de Nexora e Insider](https://github.com/GTAlex1/Jarvis/blob/main/ROADMAP.md).
 
 En rc.4, el comando **pantallas** lista los monitores actuales. La bandeja permite ver su distribución y asignarles alias. Usa «monitor de arriba» para cambiar de pantalla y «parte de arriba del monitor» para posicionar una ventana en la mitad superior. La aplicación reconoce prohibiciones y pide dividir las órdenes compuestas. [Pruebas pendientes de rc.4](https://github.com/GTAlex1/Jarvis/blob/dev/0.6.5-universal-apps/docs/seguimiento-rc4.md)
+
+En rc.5 las órdenes compuestas se rechazan completas. La bandeja incluye evaluación local de voz y una vista de pantallas. «Monitor de arriba» se refiere a una pantalla encima de la principal; «mitad superior del monitor actual» actúa dentro de la pantalla de la ventana. [Seguimiento de rc.5](https://github.com/GTAlex1/Jarvis/blob/dev/0.6.5-universal-apps/docs/seguimiento-rc5.md)

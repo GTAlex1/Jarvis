@@ -101,6 +101,10 @@
       "issues": [
         "Validación física de juegos con UAC, monitores, activación y reconocimiento pendiente"
       ]
+    },
+    "0.6.5-rc.5": {
+      "channel": "experimental",
+      "status": "pendiente de validación"
     }
   }
 }

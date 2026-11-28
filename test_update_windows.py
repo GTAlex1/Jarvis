@@ -158,6 +158,11 @@ class PackagedUpdateTest(unittest.TestCase):
         self.exercise_direct_upgrade("JARVIS_TEST_EXPERIMENTAL_EXE", "0.6.5-rc.3",
                                      "ec09a794d3de5c4c978d179277f1a408a4c968672516b43ca0dd9f5f08dd34e6")
 
+    @unittest.skipUnless(os.getenv("JARVIS_TEST_RC4_EXE"), "Requiere el binario rc.4")
+    def test_direct_upgrade_from_experimental_rc4(self):
+        self.exercise_direct_upgrade("JARVIS_TEST_RC4_EXE", "0.6.5-rc.4",
+                                     "2ca8b9e56895a413fe0efacd51267b4fb71ee9b1ccb53af742d1f7a05e05af1a")
+
     def test_rollback_of_started_binary_with_wrong_version_receipt(self):
         folder = Path(tempfile.mkdtemp(prefix="JARVIS rollback versión "))
         target = folder / f"JARVISReceiptProbe-{uuid4().hex}.exe"

@@ -1,5 +1,13 @@
 # Cambios de JARVIS
 
+## 0.6.5-rc.5 · Fiabilidad semántica y voz
+
+- Comparte el análisis de verbos y cláusulas entre voz y teclado. Reconoce negaciones, rechaza órdenes compuestas completas e incompletas y pide repetir el verbo ambiguo.
+- Separa confianza del verbo y del nombre. Añade una evaluación local de motores y una lectura contextual opcional de nombres extranjeros.
+- Refuerza las órdenes durante reproducción y exige confirmación local de apagado o reinicio si la biometría está desactivada.
+- Resuelve monitores por geometría, comprueba las coordenadas resultantes y reconoce regiones del monitor actual.
+- Revalida los accesos de juegos, informa de los pasos manuales y distingue las intenciones y resultados en el historial.
+
 ## 0.6.5-rc.4 · Fiabilidad y reconocimiento
 
 - Reconoce prohibiciones, cancelaciones y órdenes compuestas sin ejecutar acciones parciales. Ajusta la activación y separa activación vacía de fallo de captura.
