@@ -44,3 +44,7 @@ La sesión muestra la voz original, texto normalizado cuando difiere, cada inten
 4. En Discord, con auriculares y luego altavoces, prueba tu voz, otra persona y un vídeo desde el teléfono. Registra por separado activación, transcripción, autorización y ejecución. Comprueba el caso con biometría activada y desactivada solo con acciones inocuas. Verifica que apagar o reiniciar sin biometría exige confirmación local.
 5. Desde la pantalla derecha, prueba «monitor de arriba», «monitor de arriba del monitor actual», «mitad superior del monitor actual» y un alias. Coteja el rectángulo reportado y las ventanas en Alt+Tab.
 6. Comprueba Valorant, Genshin y Honkai con y sin el cliente abierto. Anota cuándo requiere pulsar **Jugar** y cuándo se confirma el proceso real. Repite Epic, Steam y la PWA; comprueba UAC y que las descargas del launcher se conservan.
+
+## Resultados automatizados
+
+Linux con modelos locales: **144 aprobadas y 17 omitidas por plataforma**, más ocho comprobaciones del motor con audio sintético. Windows: **152 pruebas y 9 pruebas del ejecutable aprobadas**, incluida sustitución desde rc.4 y restauración. El laboratorio se abrió desde el ejecutable empaquetado. [Workflow](https://github.com/GTAlex1/Jarvis/actions/runs/46204216367) · [Prerelease](https://github.com/GTAlex1/Jarvis/releases/tag/v0.6.5-rc.5)
