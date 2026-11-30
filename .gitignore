@@ -7,3 +7,5 @@ build/
 dist/
 assets/vosk-model-spk-0.4/
 *.egg-info/
+/JARVIS.spec
+/version-info.txt

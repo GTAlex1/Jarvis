@@ -262,7 +262,7 @@ def reject_recognition(capture, rejected, whole_interface=False):
 class PcmConverter:
     def __init__(self, audio_format):
         if audioop is None:
-            raise ImportError("Instala audioop-lts desde requirements-voice.txt.")
+            raise ImportError("Instala audioop-lts desde scripts/requirements-voice.txt.")
         self.format = audio_format
         self.state = None
         self.filter = DownsampleFilter(audio_format.rate, RATE) if audio_format.rate > RATE else None
