@@ -2,14 +2,14 @@
 
 ## Ejecutable de Windows
 
-GitHub Actions compila `jarvis_gui.py` con PyInstaller y comprueba en Windows el arranque, la bandeja, la instancia única, los motores de voz dentro del ejecutable y la sustitución y recuperación del archivo anterior. El flujo también comprueba el límite de descarga del actualizador y publica la wiki y la versión después de las pruebas. El resultado se adjunta como `JARVIS-Windows-x64` a la ejecución. Puedes abrir la [última compilación](https://github.com/GTAlex1/Jarvis/actions/workflows/windows.yml) desde el repositorio.
+GitHub Actions compila el lanzador `jarvis_gui.py` con PyInstaller y comprueba en Windows el arranque, la bandeja, la instancia única, los motores de voz dentro del ejecutable y la sustitución y recuperación del archivo anterior. El flujo también comprueba el límite de descarga del actualizador y sincroniza la wiki. Las compilaciones de desarrollo se adjuntan a CI como `JARVIS-Windows-x64` a la ejecución. Puedes abrir la [última compilación](https://github.com/GTAlex1/Jarvis/actions/workflows/windows.yml) desde el repositorio.
 
 ## Ciclo de vida del asistente
 
-- `assistant.py` ofrece la ejecución de comandos en serie. Un futuro origen de entrada puede enviar texto mediante `Assistant.submit()` y recibir el resultado sin depender del panel.
-- `resident.py` coordina la sesión de escritorio, las preferencias y el actualizador. El panel de `jarvis_gui.py` se crea al abrirlo por primera vez.
-- `windows_tray.py` registra el icono con Win32. Un mutex por sesión de Windows limita JARVIS a una instancia. Una segunda apertura manual solo pide mostrar el panel existente. La bandeja recupera el icono al reiniciarse Explorer.
-- `preferences.py` guarda la preferencia del micrófono y administra el inicio de sesión en el registro del usuario. `--background` inicia JARVIS en la bandeja. Para probarlo desde el código usa `python jarvis_gui.py --background`.
+- `src/jarvis/core/assistant.py` ofrece la ejecución de comandos en serie. Un futuro origen de entrada puede enviar texto mediante `Assistant.submit()` y recibir el resultado sin depender del panel.
+- `src/jarvis/core/resident.py` coordina la sesión de escritorio, las preferencias y el actualizador. El panel de `src/jarvis/ui/gui.py` se crea al abrirlo por primera vez.
+- `src/jarvis/windows/tray.py` registra el icono con Win32. Un mutex por sesión de Windows limita JARVIS a una instancia. Una segunda apertura manual solo pide mostrar el panel existente. La bandeja recupera el icono al reiniciarse Explorer.
+- `src/jarvis/core/preferences.py` guarda la preferencia del micrófono y administra el inicio de sesión en el registro del usuario. `--background` inicia JARVIS en la bandeja. Para probarlo desde el código usa `python jarvis_gui.py --background`.
 
 Los comandos y la consulta de actualizaciones se completan en segundo plano. El panel procesa los eventos de la bandeja y los resultados mediante una cola y suspende la animación al ocultarse. La consola recibe órdenes por teclado. La captura de voz de escritorio pasa por el servicio de la bandeja y su verificador.
 
@@ -46,7 +46,7 @@ Fuentes de los componentes. [PocketSphinx](https://pocketsphinx.readthedocs.io/e
 
 ## Conversación local
 
-`dialogue.py` conserva un contexto temporal con la última respuesta, páginas de información y opciones de aclaración. Recibe una orden y el resultado del ejecutor para producir una respuesta hablada. Una pantalla nunca es necesaria para continuar. El historial conserva el resultado escrito de escritorio por separado. Si añades una función, puedes devolver una aclaración con opciones explícitas o convertir su resultado en páginas habladas.
+`src/jarvis/core/dialogue.py` conserva un contexto temporal con la última respuesta, páginas de información y opciones de aclaración. Recibe una orden y el resultado del ejecutor para producir una respuesta hablada. Una pantalla nunca es necesaria para continuar. El historial conserva el resultado escrito de escritorio por separado. Si añades una función, puedes devolver una aclaración con opciones explícitas o convertir su resultado en páginas habladas.
 
 La espera inicial sigue siendo de seis segundos. Después de una respuesta se abre una escucha de seguimiento durante el tiempo configurado. Al acabar esa escucha vuelve a requerirse la palabra de activación. El último tema o respuesta dura hasta agotar el contexto. Las aclaraciones con una acción pendiente se descartan cuando expira su espera. El seguimiento exige más confianza en la transcripción que una orden que empieza con la palabra de activación.
 
@@ -96,9 +96,9 @@ La normalización, la comparación fonética, el diálogo y la similitud biomét
 
 ## Pruebas automatizadas
 
-- `python -m unittest -v test_commands test_resident test_voice test_audio_input test_dialogue test_security` comprueba comandos, bandeja, preferencias, reintento ante desconexión simulada, tratamiento de baja confianza y exclusión del audio durante la respuesta. Con los modelos y dependencias instalados, también procesa audio sintético. Las pruebas de captura simulan formatos rechazados, 48 kHz estéreo, flujo silencioso, alternativas entre APIs y un cambio del predeterminado. También comprueba filtrado y decimación de 192 kHz, continuidad a 44,1 kHz, migración de interfaces, transcripción en directo y cambio de ruta ante fallos de reconocimiento. En Windows se comprueban las consultas nativas de endpoint y asignador. Las pruebas de conversación cubren la lectura por partes, el seguimiento, la expiración, la repetición, la cancelación y las aclaraciones sin panel. Los formatos alternativos de WASAPI y la pérdida de una interfaz guardada se prueban con controladores simulados.
+- `python -m unittest -v tests.test_commands tests.test_resident tests.test_voice tests.test_audio_input tests.test_dialogue tests.test_security` comprueba comandos, bandeja, preferencias, reintento ante desconexión simulada, tratamiento de baja confianza y exclusión del audio durante la respuesta. Con los modelos y dependencias instalados, también procesa audio sintético. Las pruebas de captura simulan formatos rechazados, 48 kHz estéreo, flujo silencioso, alternativas entre APIs y un cambio del predeterminado. También comprueba filtrado y decimación de 192 kHz, continuidad a 44,1 kHz, migración de interfaces, transcripción en directo y cambio de ruta ante fallos de reconocimiento. En Windows se comprueban las consultas nativas de endpoint y asignador. Las pruebas de conversación cubren la lectura por partes, el seguimiento, la expiración, la repetición, la cancelación y las aclaraciones sin panel. Los formatos alternativos de WASAPI y la pérdida de una interfaz guardada se prueban con controladores simulados.
 - El diagnóstico del ejecutable abre las DLL y usa los modelos empaquetados para reconocer «Jarvis, abre Spotify» de corrido y con pausa. También comprueba una orden sin activación, el tiempo de espera, la enumeración de dispositivos y la síntesis en memoria, y reconoce una orden sintética capturada a 192 kHz con un tono fuera de banda añadido. El diagnóstico también verifica una orden sintética de seguimiento sin palabra de activación y que la gramática de síntesis admite «Jarvis, para» e ignora una orden normal. El diagnóstico usa audio sintético y no acciona Spotify. También extrae firmas de dos sintetizadores de prueba y comprueba que el comparador distinga las muestras seleccionadas. Las pruebas de Windows verifican DPAPI, migración, revocación y aprobación local simulada.
-- `python -m unittest -v test_update_windows` comprueba el reinicio del ejecutable y la recuperación ante un arranque fallido. Requiere `dist/JARVIS.exe`. En CI también sustituye el ejecutable publicado de 0.4.1 usando el mecanismo de esa versión y comprueba el arranque de 0.6.4.
+- `python -m unittest -v tests.test_update_windows` comprueba el reinicio del ejecutable y la recuperación ante un arranque fallido. Requiere `dist/JARVIS.exe`. En CI también sustituye el ejecutable publicado de 0.4.1 usando el mecanismo de esa versión y comprueba el arranque de la compilación probada.
 
 Desde un checkout del proyecto, puedes ejecutar el mismo diagnóstico del binario:
 
@@ -132,7 +132,7 @@ Estas comprobaciones dependen de tu voz, el micrófono, el volumen, el ruido de 
 
 ## Añadir un comando
 
-1. Añade la frase al analizador de `commands.py` y conecta la acción en `execute()` de `jarvis.py`.
+1. Añade la frase al analizador de `src/jarvis/commands/parser.py` y conecta la acción en `execute()` de `src/jarvis/windows/desktop.py`.
 2. Separa la interpretación del texto de la acción de Windows, como hacen `parse_move()` y `Desktop.move()`.
 3. Incluye un ejemplo en `HELP` y documenta el comando en el README.
 4. Comprueba la frase válida, una variante y una entrada inválida. Para cambios en las ventanas, comprueba también una ventana maximizada y un monitor secundario.
@@ -141,11 +141,11 @@ Con Explorer activo, la prueba de bandeja verifica que el panel vuelva a abrirse
 
 ## Comandos desde la versión 0.4.0
 
-La tabla completa de acciones está en [README.md](README.md#órdenes-de-windows). El analizador está en `commands.py`. Devuelve una acción y sus argumentos, que `execute()` aplica mediante `Desktop`.
+La tabla completa de acciones está en [README.md](README.md#órdenes-de-windows). El analizador está en `src/jarvis/commands/parser.py`. Devuelve una acción y sus argumentos, que `execute()` aplica mediante `Desktop`.
 
 `rectangle()` calcula las mitades, esquinas y posiciones usando coordenadas de Windows. Se prueban monitores con coordenadas negativas y dimensiones impares.
 
-Ejecuta `python -m unittest -v test_commands` para comprobar las frases de ejemplo, la selección de ventanas y la geometría. En Windows, también se crea una ventana de prueba para comprobar posiciones, minimizar, maximizar, restaurar y recibir una solicitud de cierre que la ventana puede rechazar. Las pruebas no bloquean la sesión ni cambian el volumen.
+Ejecuta `python -m unittest -v tests.test_commands` para comprobar las frases de ejemplo, la selección de ventanas y la geometría. En Windows, también se crea una ventana de prueba para comprobar posiciones, minimizar, maximizar, restaurar y recibir una solicitud de cierre que la ventana puede rechazar. Las pruebas no bloquean la sesión ni cambian el volumen.
 
 El flujo de publicación ejecuta esas pruebas antes de generar el ejecutable y publicar la versión.
 
@@ -176,7 +176,7 @@ El actualizador de 0.6.4 y anteriores solo analiza tres componentes. El primer s
 
 El informe físico de 0.6.4.1 tuvo 14 comprobaciones correctas, cinco parciales, dos fallidas y una pendiente. El propietario validó la persistencia de perfiles y la coexistencia con Discord y WhatsApp en su equipo. Quedaron fallos al hablar sin pausa, falsos disparos durante conversaciones y dudas sobre voces ajenas. La prueba aislada del perfil quedó pendiente.
 
-El corpus anterior combinaba una activación sintética inglesa y una orden española. El detector anterior falló en varias activaciones sintetizadas en español y se disparó al oír «Jarvis» en mitad de una de las frases de prueba. También elegía el final más tardío al encontrar varias pronunciaciones, dejando únicamente 25 ms de contexto antes del corte. Se separó el detector acústico en `wake_word.py`, se retiró una entrada amplia del diccionario, se introdujo la comprobación de actividad al principio de la frase y se corroboran los candidatos acústicos alternativos con Vosk. Si la transcripción general falla, una gramática secundaria que exige oír «Jarvis» puede recuperar dos órdenes acotadas: pedir ayuda y abrir la calculadora. Incluye opciones competidoras de negación. Las acciones sensibles requieren una intención explícita de alta confianza.
+El corpus anterior combinaba una activación sintética inglesa y una orden española. El detector anterior falló en varias activaciones sintetizadas en español y se disparó al oír «Jarvis» en mitad de una de las frases de prueba. También elegía el final más tardío al encontrar varias pronunciaciones, dejando únicamente 25 ms de contexto antes del corte. Se separó el detector acústico en `src/jarvis/voice/wake_word.py`, se retiró una entrada amplia del diccionario, se introdujo la comprobación de actividad al principio de la frase y se corroboran los candidatos acústicos alternativos con Vosk. Si la transcripción general falla, una gramática secundaria que exige oír «Jarvis» puede recuperar dos órdenes acotadas: pedir ayuda y abrir la calculadora. Incluye opciones competidoras de negación. Las acciones sensibles requieren una intención explícita de alta confianza.
 
 El mismo texto puede tener varias intenciones según su verbo, destino y contexto. La normalización admite clíticos y variantes peninsulares y latinoamericanas, y descarta negaciones, citas y condiciones reconocidas. La lista de programas cuenta identidades de aplicación, de modo que dos entradas equivalentes no abren un diálogo. Una coincidencia aproximada aislada se pregunta por su nombre. Los alias aprendidos son correcciones explícitas en una ventana local.
 
@@ -195,7 +195,7 @@ El diagnóstico desde **Perfiles de voz** exporta los últimos eventos de señal
 
 Fuentes de modelos y licencias. [Vosk](https://alphacephei.com/vosk/models) · [openWakeWord](https://github.com/dscripka/openWakeWord) · [Whisper](https://github.com/openai/whisper) · [whisper.cpp](https://github.com/ggml-org/whisper.cpp) · [faster-whisper](https://github.com/SYSTRAN/faster-whisper) · [SpeechBrain ECAPA](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb)
 
-Medición reproducible con `python benchmark_voice.py` y `--source` para el código de 0.6.4.1. Son diez casos sintéticos y una pasada en Linux sobre AMD EPYC 9V74 con Python 3.12. La latencia mide procesamiento fuera de tiempo real por clip. La CPU incluye el trabajo de todos los hilos. La RAM es el pico del proceso. La prueba de reposo alimenta 60 segundos de silencio al detector, sin micrófono ni audio simultáneo. Ninguna de las tres configuraciones usa GPU.
+Medición reproducible con `python -m tools.benchmark_voice` y `--source` para el código de 0.6.4.1. Son diez casos sintéticos y una pasada en Linux sobre AMD EPYC 9V74 con Python 3.12. La latencia mide procesamiento fuera de tiempo real por clip. La CPU incluye el trabajo de todos los hilos. La RAM es el pico del proceso. La prueba de reposo alimenta 60 segundos de silencio al detector, sin micrófono ni audio simultáneo. Ninguna de las tres configuraciones usa GPU.
 
 | Configuración | Casos correctos | Mediana por clip | CPU total del corpus | Pico de RAM | CPU del detector en 60 s de silencio |
 | --- | ---: | ---: | ---: | ---: | ---: |

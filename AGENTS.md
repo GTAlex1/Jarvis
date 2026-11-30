@@ -32,7 +32,7 @@ JARVIS es un asistente de distribución pública. Windows es la plataforma actua
 ## Permisos configurables
 
 - Trata la verificación biométrica y la política de cada categoría como ajustes independientes. La desactivación de biometría o la reducción de protección requiere consentimiento explícito en la interfaz local y no puede realizarse por voz. Los fallos de perfiles conservan la protección.
-- Usa la clasificación común de `permissions.py`. Las operaciones críticas y remotas conservan la autorización local cuando corresponda. Vincula las confirmaciones a una acción concreta, a la sesión y a una caducidad. Respeta UAC y los permisos nativos. Las categorías reservadas no habilitan funciones por sí solas.
+- Usa la clasificación común de `src/jarvis/security/permissions.py`. Las operaciones críticas y remotas conservan la autorización local cuando corresponda. Vincula las confirmaciones a una acción concreta, a la sesión y a una caducidad. Respeta UAC y los permisos nativos. Las categorías reservadas no habilitan funciones por sí solas.
 - Distingue muestra corta, ruido, silencio, saturación, falta de coincidencia y fallo de verificación. Permite repetir la orden y comprobar el perfil localmente. Una coincidencia sintética no valida a un hablante real.
 - Mantén los diagnósticos exportables libres de grabaciones, transcripciones, firmas y nombres de perfiles. Registra categorías y motivos de aprobación, cancelación y rechazo.
 - Desde 0.6.4.1 el actualizador reconoce hasta cuatro componentes. Los clientes anteriores requieren reemplazar manualmente el ejecutable para adoptar esta revisión. Conserva el estado local durante la sustitución.

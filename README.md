@@ -2,6 +2,8 @@
 
 Asistente residente para controlar ventanas, aplicaciones y otras funciones de Windows con órdenes escritas o de voz en español. La interfaz tiene un núcleo animado, un historial de respuestas y accesos a **Aplicaciones**, **Pantallas**, **Ventanas** y **Ayuda**.
 
+El código de la aplicación está en [`src/jarvis/`](src/jarvis/), las pruebas en [`tests/`](tests/) y los recursos en [`assets/`](assets/). La [guía de arquitectura](docs/arquitectura.md) explica los módulos, el recorrido de una orden y la compilación.
+
 ## Descargar y abrir
 
 1. Descarga `JARVIS.exe` desde [GitHub Releases](https://github.com/GTAlex1/Jarvis/releases).
@@ -73,7 +75,7 @@ Pulsa **Probar micrófono** y di «abre Spotify». La prueba distingue señal, a
 
 JARVIS comprueba GitHub Releases al arrancar. Si hay una versión nueva, pulsa **Actualizar y reiniciar** y confirma el reinicio. La descarga se verifica con SHA-256 antes de sustituir el ejecutable. El actualizador se incluye desde la versión 0.3.0. Para aplicar la actualización, JARVIS sale por completo, espera a que Windows libere el ejecutable y se vuelve a abrir. El actualizador conserva la copia anterior hasta que el nuevo arranque se confirma. Si falla, guarda el paso y el error en `%LOCALAPPDATA%/JARVIS/actualizacion.log`.
 
-Para publicar una actualización, incrementa `VERSION` en `updater.py`. GitHub Actions compila y prueba la aplicación en Windows antes de publicar el ejecutable.
+El identificador de la aplicación está en `src/jarvis/updates/updater.py`. GitHub Actions compila y prueba la aplicación en Windows. La rama de desarrollo entrega el ejecutable como artefacto de CI.
 
 Elige **Canal estable** o **Canal experimental** en la bandeja. Para llegar desde rc.2 o una versión anterior, instala una vez el ejecutable de [la prerelease rc.3](https://github.com/GTAlex1/Jarvis/releases/tag/v0.6.5-rc.3). A partir de ahí recibirás candidatas desde JARVIS si activas el canal experimental. [Canales y regreso a estable](docs/actualizaciones.md) · [Registro de versiones](docs/versiones-defectuosas.md)
 
@@ -128,17 +130,17 @@ Abrir aplicaciones utiliza las entradas del menú Inicio. El botón **Aplicacion
 
 ## Ejecutar desde el código fuente
 
-En Windows 10 u 11, instala [Python 3.10 o posterior](https://www.python.org/downloads/windows/) con Tcl/Tk. Ejecuta `python jarvis_gui.py` o haz doble clic en `Abrir-Jarvis.cmd`. Si alguno de los comandos `py` o `python` falta, el lanzador prueba el otro.
+En Windows 10 u 11, instala [Python 3.10 o posterior](https://www.python.org/downloads/windows/) con Tcl/Tk. Ejecuta `python jarvis_gui.py` o haz doble clic en [`Abrir-Jarvis.cmd`](scripts/Abrir-Jarvis.cmd). Si alguno de los comandos `py` o `python` falta, el lanzador prueba el otro.
 
 Para usar la escucha permanente desde el código, instala las dependencias y prepara el modelo antes de iniciar el panel. La versión empaquetada se compila con Python 3.12 x64.
 
 ```powershell
-python -m pip install -r requirements-voice.txt
-python prepare_voice_model.py
+python -m pip install -e . -r scripts/requirements-voice.txt
+python -m tools.prepare_voice_model
 python jarvis_gui.py
 ```
 
-Para usar la consola por teclado, sal de la aplicación de bandeja y ejecuta `python jarvis.py`. La entrada de voz se gestiona desde la aplicación de bandeja y utiliza los perfiles autorizados.
+Para usar la consola por teclado, sal de la aplicación de bandeja y ejecuta `python -m jarvis --console`. La entrada de voz se gestiona desde la aplicación de bandeja y utiliza los perfiles autorizados.
 
 Las pruebas que requieren tu equipo están en la [lista de comprobación manual](Guia.md#pruebas-con-tu-micrófono). Consulta la [wiki](https://github.com/GTAlex1/Jarvis/wiki) y la [guía de desarrollo](Guia.md).
 

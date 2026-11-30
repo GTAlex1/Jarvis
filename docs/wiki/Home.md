@@ -81,3 +81,5 @@ Consulta el [historial de cambios](https://github.com/GTAlex1/Jarvis/blob/main/C
 En rc.4, el comando **pantallas** lista los monitores actuales. La bandeja permite ver su distribución y asignarles alias. Usa «monitor de arriba» para cambiar de pantalla y «parte de arriba del monitor» para posicionar una ventana en la mitad superior. La aplicación reconoce prohibiciones y pide dividir las órdenes compuestas. [Pruebas pendientes de rc.4](https://github.com/GTAlex1/Jarvis/blob/dev/0.6.5-universal-apps/docs/seguimiento-rc4.md)
 
 En rc.5 las órdenes compuestas se rechazan completas. La bandeja incluye evaluación local de voz y una vista de pantallas. «Monitor de arriba» se refiere a una pantalla encima de la principal; «mitad superior del monitor actual» actúa dentro de la pantalla de la ventana. [Seguimiento de rc.5](https://github.com/GTAlex1/Jarvis/blob/dev/0.6.5-universal-apps/docs/seguimiento-rc5.md)
+
+El [mapa de arquitectura](https://github.com/GTAlex1/Jarvis/blob/dev/0.6.5-universal-apps/docs/arquitectura.md) indica dónde están el código, las pruebas y la compilación de desarrollo.
