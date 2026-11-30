@@ -99,7 +99,7 @@ class PackagedUpdateTest(unittest.TestCase):
         self.exercise_direct_upgrade("JARVIS_TEST_PREVIOUS_EXE", "0.6.4",
                                      "eff32df9466a49bc8ce72cdba542d07dcc97e2859e010876ea60fbee093257a4")
 
-    def exercise_direct_upgrade(self, env, version, digest, closes_with_window=False):
+    def exercise_direct_upgrade(self, env, version, digest, closes_with_window=False, check_state=False):
         old_exe = Path(os.environ[env])
         self.assertEqual(hashlib.sha256(old_exe.read_bytes()).hexdigest(), digest)
         filename = str(Path(__file__).with_name(f"updater-{version}.py"))
@@ -114,8 +114,18 @@ class PackagedUpdateTest(unittest.TestCase):
         receipt = folder / "legacy.ready"
         shutil.copy2(old_exe, target)
         shutil.copy2("dist/JARVIS.exe", staged)
+        if check_state:
+            from jarvis.windows.protection import ProfileStore
+            from tests.test_voice import PROFILE
+
+            store = ProfileStore(folder / "JARVIS/perfiles-voz.dat")
+            store.save((PROFILE,))
+            protected = store.path.read_bytes()
+            settings = self.saved_settings()
+        built_hash = hashlib.sha256(staged.read_bytes()).hexdigest()
         desktop = Desktop()
-        old = subprocess.Popen([str(target)], env=dict(os.environ, JARVIS_UPDATE_RECEIPT=str(receipt)))
+        old = subprocess.Popen([str(target)], env=dict(os.environ, LOCALAPPDATA=str(folder),
+                                                       JARVIS_UPDATE_RECEIPT=str(receipt)))
         helper = None
         try:
             self.wait_until(lambda: receipt.exists() and receipt.read_text(encoding="utf-8") == version)
@@ -136,6 +146,12 @@ class PackagedUpdateTest(unittest.TestCase):
             log = (folder / "JARVIS/actualizacion.log").read_text(encoding="utf-8-sig")
             self.assertIn("Actualización correcta a " + VERSION, log)
             self.assertTrue(any(exe == target.stem for _, _, exe in desktop.windows()))
+            self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(), built_hash)
+            if check_state:
+                self.assertNotEqual(built_hash, digest)
+                self.assertEqual(store.path.read_bytes(), protected)
+                self.assertEqual(store.load(), (PROFILE,))
+                self.assertEqual(self.saved_settings(), settings)
         finally:
             if helper and helper.poll() is None:
                 helper.kill()
@@ -162,6 +178,24 @@ class PackagedUpdateTest(unittest.TestCase):
     def test_direct_upgrade_from_experimental_rc4(self):
         self.exercise_direct_upgrade("JARVIS_TEST_RC4_EXE", "0.6.5-rc.4",
                                      "2ca8b9e56895a413fe0efacd51267b4fb71ee9b1ccb53af742d1f7a05e05af1a")
+
+    @staticmethod
+    def saved_settings():
+        from jarvis.core.preferences import (
+            adaptation_settings, display_aliases, lifecycle_settings, microphone_enabled,
+            security_settings, starts_with_windows, update_channel, voice_settings,
+        )
+
+        return (microphone_enabled(), starts_with_windows(), voice_settings(), security_settings(),
+                adaptation_settings(), display_aliases(), lifecycle_settings(), update_channel())
+
+    @unittest.skipUnless(os.getenv("JARVIS_TEST_RC5_EXE"), "Requiere el binario publicado de rc.5")
+    def test_refactor_replaces_rc5_in_a_staged_update_without_changing_local_state(self):
+        self.exercise_direct_upgrade(
+            "JARVIS_TEST_RC5_EXE", "0.6.5-rc.5",
+            "2bb3d9d793adae4b9b127491f9588a71923ca8236efca841c3e8294a22ec6b3b",
+            check_state=True,
+        )
 
     def test_rollback_of_started_binary_with_wrong_version_receipt(self):
         folder = Path(tempfile.mkdtemp(prefix="JARVIS rollback versión "))
