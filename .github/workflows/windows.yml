@@ -11,6 +11,9 @@ on:
       - tools/**
       - assets/**
       - tests/**
+      - licenses/**
+      - THIRD_PARTY_NOTICES.md
+      - docs/licencias.md
       - docs/wiki/**
       - AGENTS.md
       - ROADMAP.md
@@ -129,6 +132,8 @@ jobs:
           name: JARVIS-Windows-x64
           path: |
             dist/JARVIS.exe
+            dist/JARVIS-avisos.zip
+            dist/JARVIS-inventario.json
             diagnostico-voz.json
           if-no-files-found: error
       - name: Obtiene la wiki
