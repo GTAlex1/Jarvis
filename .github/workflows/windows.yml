@@ -127,7 +127,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'No se obtuvo el ejecutable rc.5 para la prueba.' }
           $env:JARVIS_TEST_RC5_EXE = (Resolve-Path rc5-probe/JARVIS.exe).Path
           python -m unittest -v tests.test_update_windows
+      - name: Conserva las pruebas de licencias de la rama de desarrollo
+        if: github.ref == 'refs/heads/dev/0.6.5-universal-apps'
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-auditoria-licencias
+          path: |
+            dist/JARVIS-avisos.zip
+            dist/JARVIS-inventario.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
+        if: github.ref != 'refs/heads/dev/0.6.5-universal-apps'
         with:
           name: JARVIS-Windows-x64
           path: |
