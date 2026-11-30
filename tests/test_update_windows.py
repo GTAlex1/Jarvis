@@ -1,5 +1,6 @@
 """Exercise the packaged updater against real Windows executables."""
 import base64
+from dataclasses import replace
 import hashlib
 import os
 from pathlib import Path
@@ -119,7 +120,9 @@ class PackagedUpdateTest(unittest.TestCase):
             from tests.test_voice import PROFILE
 
             store = ProfileStore(folder / "JARVIS/perfiles-voz.dat")
-            store.save((PROFILE,))
+            profile = replace(PROFILE, id=uuid4().hex)
+            store.save((profile,))
+            self.assertEqual(store.load(), (profile,))
             protected = store.path.read_bytes()
             settings = self.saved_settings()
         built_hash = hashlib.sha256(staged.read_bytes()).hexdigest()
@@ -150,7 +153,7 @@ class PackagedUpdateTest(unittest.TestCase):
             if check_state:
                 self.assertNotEqual(built_hash, digest)
                 self.assertEqual(store.path.read_bytes(), protected)
-                self.assertEqual(store.load(), (PROFILE,))
+                self.assertEqual(store.load(), (profile,))
                 self.assertEqual(self.saved_settings(), settings)
         finally:
             if helper and helper.poll() is None:
