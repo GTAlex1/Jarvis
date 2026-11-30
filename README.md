@@ -2,7 +2,7 @@
 
 Asistente residente para controlar ventanas, aplicaciones y otras funciones de Windows con órdenes escritas o de voz en español. La interfaz tiene un núcleo animado, un historial de respuestas y accesos a **Aplicaciones**, **Pantallas**, **Ventanas** y **Ayuda**.
 
-El código de la aplicación está en [`src/jarvis/`](src/jarvis/), las pruebas en [`tests/`](tests/) y los recursos en [`assets/`](assets/). La [guía de arquitectura](docs/arquitectura.md) explica los módulos, el recorrido de una orden y la compilación.
+El código de la aplicación está en [`src/jarvis/`](src/jarvis/), las pruebas en [`tests/`](tests/) y los recursos en [`assets/`](assets/). La [guía de arquitectura](docs/arquitectura.md) explica los módulos, el recorrido de una orden y la compilación. Los [avisos de terceros](THIRD_PARTY_NOTICES.md), el [inventario de licencias](docs/licencias.md) y la [política de dependencias](docs/politica-dependencias.md) documentan la procedencia de los componentes distribuidos.
 
 ## Descargar y abrir
 

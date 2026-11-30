@@ -44,3 +44,8 @@ JARVIS es un asistente de distribución pública. Windows es la plataforma actua
 - Distingue una señal, un candidato de activación y una transcripción de la autorización y el resultado de escritorio. Cuando sea posible, verifica el estado observado del sistema antes de afirmar que una acción terminó. Evita ejecutar operaciones de riesgo deducidas por aproximación.
 - La adaptación de voz y los alias son voluntarios, editables y locales. Una voz, una aprobación o una transcripción no pueden modificar automáticamente los ajustes de seguridad ni enseñar asociaciones.
 - Conserva la compatibilidad con tres y cuatro componentes y con los sufijos `-alpha.N`, `-beta.N` y `-rc.N`. Mantén el canal de distribución predeterminado y valida descarga, recibo de arranque y restauración. Documenta las migraciones puente y sincroniza la wiki.
+
+## Licencias y procedencia
+
+- Aplica la [política de dependencias](docs/politica-dependencias.md) al incorporar o actualizar código, bibliotecas nativas, herramientas, pesos, voces, datos y recursos.
+- Contrasta el [inventario de licencias](docs/licencias.md) y los [avisos de terceros](THIRD_PARTY_NOTICES.md) con el artefacto final. Documenta las condiciones pendientes de cada descarga o binario.
