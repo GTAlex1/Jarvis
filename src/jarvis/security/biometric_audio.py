@@ -4,8 +4,8 @@ from enum import Enum
 
 import numpy as np
 
-from speakers import MIN_FRAMES, identify
-from voice_recognition import CHUNK_FRAMES, RATE, SAMPLE_BYTES, SpanishRecognizer
+from jarvis.security.speakers import MIN_FRAMES, identify
+from jarvis.voice.recognition import CHUNK_FRAMES, RATE, SAMPLE_BYTES, SpanishRecognizer
 
 
 class Reason(str, Enum):

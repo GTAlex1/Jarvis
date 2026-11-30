@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from speakers import decode_profiles, encode_profiles
+from jarvis.security.speakers import decode_profiles, encode_profiles
 
 MAX_FILE = 512 * 1024
 

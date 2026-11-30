@@ -5,21 +5,21 @@ from threading import Event
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from app_catalog import Application, Identity
-from app_launch import Running
-from audio_input import CaptureError, Inputs, Route
-from call_audio import PlaybackActivity, contaminated, playback_input
-from commands import parse
-from command_language import normalize_order
-from dialogue import Clarification, Dialogue, SelectedCommand, TargetOption
-from game_providers import game_app, hoyoplay_games
-from lifecycle import LifecycleMonitor, LifecycleSettings, close_verdict
-from preferences import VoiceSettings
-from resident import Resident
-from updater import install_update, release_policy, select_update, version_tuple
-from voice_context import ContextOrder
-from voice_recognition import Transcript
-from voice_service import VoiceService
+from jarvis.applications.catalog import Application, Identity
+from jarvis.applications.launch import Running
+from jarvis.voice.audio_input import CaptureError, Inputs, Route
+from jarvis.voice.call_audio import PlaybackActivity, contaminated, playback_input
+from jarvis.commands.parser import parse
+from jarvis.commands.language import normalize_order
+from jarvis.core.dialogue import Clarification, Dialogue, SelectedCommand, TargetOption
+from jarvis.applications.game_providers import game_app, hoyoplay_games
+from jarvis.applications.lifecycle import LifecycleMonitor, LifecycleSettings, close_verdict
+from jarvis.core.preferences import VoiceSettings
+from jarvis.core.resident import Resident
+from jarvis.updates.updater import install_update, release_policy, select_update, version_tuple
+from jarvis.voice.context import ContextOrder
+from jarvis.voice.recognition import Transcript
+from jarvis.voice.service import VoiceService
 import json
 
 
@@ -44,19 +44,19 @@ class UpdateChannels(TestCase):
 
     def test_registry_cannot_unblock_known_failures_and_install_rechecks(self):
         current = {"schema": 1, "versions": {"0.6.5-rc.1": {"channel": "experimental", "status": "estable"}}}
-        with patch("updater.urlopen", return_value=BytesIO(json.dumps(current).encode())):
+        with patch("jarvis.updates.updater.urlopen", return_value=BytesIO(json.dumps(current).encode())):
             self.assertIn(release_policy(remote=True)[version_tuple("0.6.5-rc.1")]["status"], {"defectuosa", "retirada"})
-        with (patch("updater.release_policy", return_value={version_tuple("0.6.5-rc.4"): {"status": "retirada"}}),
-              patch("updater.urlopen") as network):
+        with (patch("jarvis.updates.updater.release_policy", return_value={version_tuple("0.6.5-rc.4"): {"status": "retirada"}}),
+              patch("jarvis.updates.updater.urlopen") as network):
             with self.assertRaisesRegex(ValueError, "bloqueada"):
                 install_update(("v0.6.5-rc.4", "a" * 64, 30), check_policy=True)
             network.assert_not_called()
 
     def test_missing_or_invalid_setting_defaults_to_stable(self):
-        from preferences import update_channel
-        with patch("preferences.read_value", return_value="obsolete"):
+        from jarvis.core.preferences import update_channel
+        with patch("jarvis.core.preferences.read_value", return_value="obsolete"):
             self.assertEqual(update_channel(), "stable")
-        with patch("preferences.read_value", return_value="experimental"):
+        with patch("jarvis.core.preferences.read_value", return_value="experimental"):
             self.assertEqual(update_channel(), "experimental")
 
 
@@ -116,7 +116,7 @@ class GameLifecycle(TestCase):
         snapshot = {"Start": [{"Name": "HoYoPlay", "AppID": "HoYoPlay.Application"}]}
         first = game_app("Star Rail", "hoyoplay", Identity("unavailable", "d"), r"D:\Hoyo\StarRail")
         second = game_app("Genshin Impact", "hoyoplay", Identity("unavailable", "e"), r"E:\Hoyo\Genshin")
-        with patch("game_providers.publisher_games", return_value=(first, second)):
+        with patch("jarvis.applications.game_providers.publisher_games", return_value=(first, second)):
             result = tuple(hoyoplay_games(snapshot, (), ()))
         self.assertEqual(result[0].route.kind, "provider_client")
         self.assertNotEqual(result[0].key, result[1].key)

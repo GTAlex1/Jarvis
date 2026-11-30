@@ -7,8 +7,8 @@ from subprocess import SubprocessError
 from threading import Event, Thread
 from time import monotonic, perf_counter, process_time
 
-from commands import clean, parse
-from wake_word import BYTES_PER_SECOND
+from jarvis.commands.parser import clean, parse
+from jarvis.voice.wake_word import BYTES_PER_SECOND
 
 
 def word_errors(expected, heard):
@@ -60,8 +60,8 @@ def summary(results):
 
 
 def grab(seconds, stop):
-    from audio_input import capture_input, input_devices
-    from preferences import voice_settings
+    from jarvis.voice.audio_input import capture_input, input_devices
+    from jarvis.core.preferences import voice_settings
 
     settings = voice_settings()
     if stop.is_set():
@@ -78,7 +78,7 @@ def grab(seconds, stop):
 
 
 def vosk_audio(model, pcm):
-    from voice_recognition import decode_buffer
+    from jarvis.voice.recognition import decode_buffer
 
     return " ".join(result.text for result in decode_buffer(model, pcm, ()))
 
@@ -87,8 +87,8 @@ def run_lab():
     import tkinter as tk
     from tkinter import filedialog, ttk
 
-    from benchmark_voice import whisper_cli
-    from voice_recognition import spanish_model
+    from jarvis.voice.whisper import whisper_cli
+    from jarvis.voice.recognition import spanish_model
 
     root = tk.Tk()
     root.title("Evaluación de voz · JARVIS")

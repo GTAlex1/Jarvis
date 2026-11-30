@@ -9,17 +9,17 @@ import sys
 from threading import Event
 from time import monotonic
 
-from pcm_resample import DownsampleFilter
-from voice_diagnostics import LOG
-from voice_recognition import RATE
-from windows_audio import default_input, mapper_names, wasapi_endpoint_ids, wasapi_mix_formats
+from jarvis.voice.pcm_resample import DownsampleFilter
+from jarvis.voice.diagnostics import LOG
+from jarvis.voice.recognition import RATE
+from jarvis.windows.audio import default_input, mapper_names, wasapi_endpoint_ids, wasapi_mix_formats
 
 try:
     import audioop
 except ImportError:
     audioop = None
 
-from call_audio import playback_input
+from jarvis.voice.call_audio import playback_input
 
 BACKENDS = ("Windows WASAPI", "MME", "Windows DirectSound", "ASIO")
 AUTO_ORDER = ("MME", "Windows DirectSound", "Windows WASAPI", "ASIO")

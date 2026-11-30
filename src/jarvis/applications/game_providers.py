@@ -8,8 +8,8 @@ from pathlib import Path, PureWindowsPath
 import re
 from urllib.parse import quote
 
-from app_catalog import Application, Identity, collect_source, name_key
-from windows_catalog import (LOCAL_FILE, exe_path, existing_exe, path_identity, registry_rows,
+from jarvis.applications.catalog import Application, Identity, collect_source, name_key
+from jarvis.windows.catalog import (LOCAL_FILE, exe_path, existing_exe, path_identity, registry_rows,
                              icon_executable, web_identity, desktop_entries)
 
 URI_PROVIDERS = {

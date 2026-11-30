@@ -3,9 +3,9 @@ from dataclasses import dataclass, field
 import re
 from textwrap import wrap
 
-from commands import SPOKEN_NUMBERS, WAKE_WORD, clean, parse
-from permissions import BUTTON, CODE, HOTKEY, VERBAL
-from voice_authorization import ApprovalAnswer, LocalApproval, PowerScheduled
+from jarvis.commands.parser import SPOKEN_NUMBERS, WAKE_WORD, clean, parse
+from jarvis.security.permissions import BUTTON, CODE, HOTKEY, VERBAL
+from jarvis.security.authorization import ApprovalAnswer, LocalApproval, PowerScheduled
 
 STOP = {"para", "parate", "detente", "cancela", "cancelar", "cancelalo", "cancel", "stop"}
 INTERRUPT_PHRASES = tuple(f"{WAKE_WORD.casefold()} {verb}" for verb in ("para", "cancela", "detente"))

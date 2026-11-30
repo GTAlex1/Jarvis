@@ -6,16 +6,16 @@ from threading import Event
 import unittest
 from unittest.mock import Mock, patch
 
-from app_catalog import Application, Catalog, Identity, consolidate, labels, resolve
-from app_launch import Running, launch_verified, matches_identity
-from commands import parse
-from dialogue import Clarification
-from game_providers import classify_shortcuts, epic_games, game_app, provider_uri, steam_games, vdf
-from jarvis import Desktop, execute
-from permissions import SecurityPolicy
-from voice_authorization import LocalApproval
-from windows_catalog import desktop_entries, exe_path, valid_route
-from updater import version_tuple
+from jarvis.applications.catalog import Application, Catalog, Identity, consolidate, labels, resolve
+from jarvis.applications.launch import Running, launch_verified, matches_identity
+from jarvis.commands.parser import parse
+from jarvis.core.dialogue import Clarification
+from jarvis.applications.game_providers import classify_shortcuts, epic_games, game_app, provider_uri, steam_games, vdf
+from jarvis.windows.desktop import Desktop, execute
+from jarvis.security.permissions import SecurityPolicy
+from jarvis.security.authorization import LocalApproval
+from jarvis.windows.catalog import desktop_entries, exe_path, valid_route
+from jarvis.updates.updater import version_tuple
 
 
 def application(name, path, source="registry", aliases=()):
@@ -120,7 +120,7 @@ class CatalogTest(unittest.TestCase):
             ("Blizzard Game", "Battle.net Launcher", "--exec launch WTCG", "battlenet"),
             ("GOG Game", "GalaxyClient", "/gameId=66", "gog"),
         ]
-        with patch("game_providers.existing_exe", side_effect=exe_path):
+        with patch("jarvis.applications.game_providers.existing_exe", side_effect=exe_path):
             for name, binary, args, source in cases:
                 with self.subTest(name=name):
                     row = {"Name": name, "Path": r"D:\Desktop\Game.lnk",
@@ -153,7 +153,7 @@ class CatalogTest(unittest.TestCase):
                                             "CatalogNamespace": "namespace", "CatalogItemId": "item",
                                             "InstallLocation": str(root / "RocketLeague"),
                                             "LaunchExecutable": "RocketLeague.exe", "LaunchCommand": "ignored"}))
-            with patch("game_providers.win_path", side_effect=lambda value: value or ""):
+            with patch("jarvis.applications.game_providers.win_path", side_effect=lambda value: value or ""):
                 (game,) = tuple(epic_games(root))
             self.assertEqual(game.route.value, "com.epicgames.launcher://apps/namespace%3Aitem%3ASugar?action=launch")
             self.assertEqual(game.aliases, ())
@@ -163,7 +163,7 @@ class CatalogTest(unittest.TestCase):
         desktop = Desktop.__new__(Desktop)
         desktop.applications = lambda: (app,)
         desktop.running = Mock(side_effect=[(), (Running(2, r"F:\Portables\Edit.exe", window=3),)])
-        with patch("jarvis.start_application") as launcher:
+        with patch("jarvis.windows.desktop.start_application") as launcher:
             self.assertIn("Comprobé", execute(desktop, "open the editor portable"))
             launcher.assert_called_once_with(app)
 
@@ -174,7 +174,7 @@ class CatalogTest(unittest.TestCase):
             application("Edge", r"E:\Edge.exe", aliases=("navegador",)),
             application("Nombre", r"E:\control.exe", aliases=("panel local",)),
         )
-        with patch("jarvis.start_application") as launcher:
+        with patch("jarvis.windows.desktop.start_application") as launcher:
             options = execute(desktop, "abre el navegador", conversational=True)
             self.assertIsInstance(options, Clarification)
             self.assertEqual(len(options.options), 2)
@@ -248,7 +248,7 @@ class LaunchTest(unittest.TestCase):
 @unittest.skipUnless(sys.platform == "win32", "Requiere Windows")
 class NativeInventoryTest(unittest.TestCase):
     def test_windows_inventory_and_current_process(self):
-        from windows_catalog import inventory
+        from jarvis.windows.catalog import inventory
         desktop = Desktop()
         try:
             native = inventory()

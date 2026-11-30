@@ -3,9 +3,9 @@ import sys
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from preferences import CAPTURE_INTERFACES, VoiceSettings
-from updater import VERSION
-from voice_service import STATE_LABELS
+from jarvis.core.preferences import CAPTURE_INTERFACES, VoiceSettings
+from jarvis.updates.updater import VERSION
+from jarvis.voice.service import STATE_LABELS
 
 BG = "#060b17"
 PANEL = "#0d172b"
@@ -420,14 +420,14 @@ def main():
         print("JARVIS necesita Windows 10 u 11 para controlar el escritorio.")
         return 1
     if sys.argv[1:] == ["--evaluar-voz"]:
-        from voice_lab import run_lab
+        from jarvis.voice.lab import run_lab
 
         return run_lab()
     if len(sys.argv) == 4 and sys.argv[1] == "--diagnostico-voz":
-        from voice_probe import report
+        from jarvis.voice.probe import report
 
         return report(sys.argv[2], sys.argv[3])
-    from resident import launch
+    from jarvis.core.resident import launch
 
     return launch(create_panel, background="--background" in sys.argv[1:])
 

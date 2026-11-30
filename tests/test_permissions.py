@@ -4,15 +4,15 @@ import json
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from commands import parse
-from dialogue import Dialogue
-from jarvis import Desktop, execute
-from permissions import ALLOW, BLOCK, BUTTON, CODE, HOTKEY, VERBAL, CATEGORIES, SecurityPolicy, classify
-from preferences import security_settings, voice_settings
-from test_security import resident_fixture
-from test_voice import PROFILE
-from updater import latest_update, version_tuple
-from voice_authorization import ApprovalAnswer, LocalApproval, PowerAction, UNVERIFIED
+from jarvis.commands.parser import parse
+from jarvis.core.dialogue import Dialogue
+from jarvis.windows.desktop import Desktop, execute
+from jarvis.security.permissions import ALLOW, BLOCK, BUTTON, CODE, HOTKEY, VERBAL, CATEGORIES, SecurityPolicy, classify
+from jarvis.core.preferences import security_settings, voice_settings
+from tests.test_security import resident_fixture
+from tests.test_voice import PROFILE
+from jarvis.updates.updater import latest_update, version_tuple
+from jarvis.security.authorization import ApprovalAnswer, LocalApproval, PowerAction, UNVERIFIED
 
 
 class PolicyTest(TestCase):
@@ -43,16 +43,16 @@ class PolicyTest(TestCase):
     def test_old_preferences_migrate_without_overwriting_voice_settings(self):
         old = {"VoiceSettings": json.dumps({"enabled": True, "speaker_threshold": 78, "interface": "MME",
                                            "device": "specific-input", "volume": 50, "conversational": False})}
-        with patch("preferences.read_value", side_effect=lambda _path, name, fallback: old.get(name, fallback)):
+        with patch("jarvis.core.preferences.read_value", side_effect=lambda _path, name, fallback: old.get(name, fallback)):
             self.assertEqual(security_settings().mode, "Estricto")
             settings = voice_settings()
             self.assertTrue(settings.enabled)
             self.assertEqual((settings.device, settings.interface, settings.speaker_threshold), ("specific-input", "MME", 78))
             self.assertFalse(settings.conversational)
             self.assertEqual(settings.volume, 50)
-        with patch("preferences.read_value", side_effect=lambda _path, _name, fallback: fallback):
+        with patch("jarvis.core.preferences.read_value", side_effect=lambda _path, _name, fallback: fallback):
             self.assertEqual(security_settings().mode, "Equilibrado")
-        with patch("preferences.read_value", return_value='{incompatible'):
+        with patch("jarvis.core.preferences.read_value", return_value='{incompatible'):
             self.assertEqual(security_settings().method("open"), BLOCK)
             self.assertTrue(security_settings().biometrics)
 
@@ -115,7 +115,7 @@ class ApprovalLifecycleTest(TestCase):
         resident.require_confirmation(LocalApproval("bloquea el equipo", "Bloquear", HOTKEY, "lock"), PROFILE.id, reply)
         old_callback = resident.tray.set_hotkey.call_args.args[0]
         resident.require_confirmation(LocalApproval("bloquea el equipo", "Bloquear", BUTTON, "lock"), PROFILE.id, Future())
-        with patch.object(resident, "run_voice_action") as run, patch("resident.messagebox.askyesno", return_value=True):
+        with patch.object(resident, "run_voice_action") as run, patch("jarvis.core.resident.messagebox.askyesno", return_value=True):
             old_callback()
             run.assert_not_called()
             resident.confirm_voice()
@@ -125,7 +125,7 @@ class ApprovalLifecycleTest(TestCase):
 
     def test_power_waits_and_can_be_cancelled_without_forcing_processes(self):
         resident = resident_fixture()
-        with patch("resident.perform_power") as perform:
+        with patch("jarvis.core.resident.perform_power") as perform:
             notice = resident.schedule_power(PowerAction("restart"), PROFILE.id, resident.revision)
             self.assertIn("diez segundos", notice.message)
             delay, callback = resident.root.after.call_args.args
@@ -159,6 +159,6 @@ class UpdateDiscoveryTest(TestCase):
         asset = dict(name="JARVIS.exe", digest="sha256:" + "a" * 64, size=15)
         data = [{"tag_name": "v0.6.5", "prerelease": True}, {"tag_name": "oops"},
                 {"tag_name": "v0.6.4.3", "assets": [asset]}, {"tag_name": "v0.6.4.2", "assets": [asset]}]
-        with (patch("updater.VERSION", "0.6.4.2"),
-              patch("updater.urlopen", return_value=BytesIO(json.dumps(data).encode()))):
+        with (patch("jarvis.updates.updater.VERSION", "0.6.4.2"),
+              patch("jarvis.updates.updater.urlopen", return_value=BytesIO(json.dumps(data).encode()))):
             self.assertEqual(latest_update(), ("v0.6.4.3", "a" * 64, 15))

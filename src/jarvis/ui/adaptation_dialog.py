@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from voice_adaptation import Adaptation
+from jarvis.voice.adaptation import Adaptation
 
 
 class AdaptationDialog:

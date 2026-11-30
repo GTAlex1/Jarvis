@@ -2,8 +2,8 @@
 from dataclasses import dataclass
 import re
 
-from command_language import UNSAFE, simplify
-from commands import parse, target_name
+from jarvis.commands.language import UNSAFE, simplify
+from jarvis.commands.parser import parse, target_name
 
 MAX_ALIASES = 50
 VALID_NAME = re.compile(r"[\w .:+&()'’-]{2,80}", re.UNICODE)

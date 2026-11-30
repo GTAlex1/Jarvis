@@ -1,6 +1,6 @@
 """The only speech accepted during synthesis is a dedicated interruption."""
-from dialogue import INTERRUPT_PHRASES
-from voice_recognition import SpanishRecognizer
+from jarvis.core.dialogue import INTERRUPT_PHRASES
+from jarvis.voice.recognition import SpanishRecognizer
 
 
 class SpeechCancellation:

@@ -11,9 +11,9 @@ import time
 import unittest
 from uuid import uuid4
 
-from jarvis import Desktop
-from updater import INSTALL, VERSION
-from windows_tray import native_instance
+from jarvis.windows.desktop import Desktop
+from jarvis.updates.updater import INSTALL, VERSION
+from jarvis.windows.tray import native_instance
 
 
 @unittest.skipUnless(sys.platform == "win32", "Necesita el ejecutable de Windows")

@@ -5,17 +5,17 @@ from threading import Event
 import unittest
 from unittest.mock import Mock, patch
 
-from biometric_audio import Reading
-from commands import HELP, parse
-from permissions import SecurityPolicy
-from dialogue import Clarification, Dialogue, SelectedCommand, TargetOption, split_speech
-from jarvis import Desktop, execute
-from preferences import VoiceSettings
-from resident import Resident
-from speech_cancel import SpeechCancellation
-from voice_recognition import Conversation, Transcript
-from voice_service import VoiceService
-from test_voice import PROFILE, SAMPLE
+from jarvis.security.biometric_audio import Reading
+from jarvis.commands.parser import HELP, parse
+from jarvis.security.permissions import SecurityPolicy
+from jarvis.core.dialogue import Clarification, Dialogue, SelectedCommand, TargetOption, split_speech
+from jarvis.windows.desktop import Desktop, execute
+from jarvis.core.preferences import VoiceSettings
+from jarvis.core.resident import Resident
+from jarvis.voice.speech_cancel import SpeechCancellation
+from jarvis.voice.recognition import Conversation, Transcript
+from jarvis.voice.service import VoiceService
+from tests.test_voice import PROFILE, SAMPLE
 
 
 class DialogueTest(unittest.TestCase):
@@ -76,7 +76,7 @@ class DialogueTest(unittest.TestCase):
         dialogue = Dialogue()
         dialogue.answer("abre edición", result)
         choice = dialogue.turn("fotos", 2).command
-        with patch("jarvis.os.startfile", create=True) as launch:
+        with patch("jarvis.windows.desktop.os.startfile", create=True) as launch:
             execute(desktop, choice.command, conversational=True, selection=choice.option.target)
         launch.assert_called_once_with(r"shell:AppsFolder\PhotoId")
 
@@ -106,7 +106,7 @@ class PlaybackTest(unittest.TestCase):
     def test_only_explicit_high_confidence_stop_can_interrupt(self):
         capture = Mock()
         capture.read.side_effect = [b"orden", None, b"duda", None, b"stop"]
-        with patch("speech_cancel.SpanishRecognizer") as factory:
+        with patch("jarvis.voice.speech_cancel.SpanishRecognizer") as factory:
             factory.return_value.feed.side_effect = [
                 Transcript("cierra spotify", 0.99), Transcript("jarvis para", 0.54),
                 Transcript("jarvis para", 0.95),
@@ -128,7 +128,7 @@ class PlaybackTest(unittest.TestCase):
             service.stop_speech()
             self.assertTrue(token.is_set())
 
-        with patch("voice_service.speak", side_effect=play):
+        with patch("jarvis.voice.service.speak", side_effect=play):
             _, interrupted = service.play("Texto " * 70, VoiceSettings())
         self.assertTrue(interrupted)
         self.assertEqual(len(spoken), 1)
@@ -138,8 +138,8 @@ class PlaybackTest(unittest.TestCase):
         service = VoiceService(Mock(), Mock(), Mock())
         service.model = object()
         capture = Mock()
-        with (patch("speech_cancel.SpanishRecognizer") as factory,
-              patch("voice_service.speak") as speak):
+        with (patch("jarvis.voice.speech_cancel.SpanishRecognizer") as factory,
+              patch("jarvis.voice.service.speak") as speak):
             service.play("El asistente se llama Jarvis.", VoiceSettings(), capture)
         factory.assert_not_called()
         capture.resume.assert_not_called()
@@ -179,8 +179,8 @@ class VoiceIntegrationTest(unittest.TestCase):
         capture.read.side_effect = read
         with (patch.object(service, "recognize", side_effect=recognizers),
               patch.object(service, "sample", return_value=Reading(None, sample=SAMPLE)),
-              patch("voice_service.speak") as speak,
-              patch("voice_service.PLAYBACK_GUARD_SECONDS", 0)):
+              patch("jarvis.voice.service.speak") as speak,
+              patch("jarvis.voice.service.PLAYBACK_GUARD_SECONDS", 0)):
             service.listen(capture, detector, VoiceSettings())
         service.submit.assert_called_once_with("ayuda", PROFILE.id)
         self.assertEqual(detector.feed.call_count, 1)

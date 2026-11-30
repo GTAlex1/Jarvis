@@ -4,13 +4,13 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from biometric_audio import Reason, Reading, contiguous, extract, quality, verify
-from speakers import Profile
-from test_voice import PROFILE, SAMPLE
-from voice_probe import fixture
-from voice_recognition import CHUNK_FRAMES, RATE, SAMPLE_BYTES, SpanishRecognizer, local_speaker_model, spanish_model
+from jarvis.security.biometric_audio import Reason, Reading, contiguous, extract, quality, verify
+from jarvis.security.speakers import Profile
+from tests.test_voice import PROFILE, SAMPLE
+from jarvis.voice.probe import fixture
+from jarvis.voice.recognition import CHUNK_FRAMES, RATE, SAMPLE_BYTES, SpanishRecognizer, local_speaker_model, spanish_model
 
-FIXTURES = Path(__file__).with_name("tests") / "voice"
+FIXTURES = Path(__file__).with_name("voice")
 
 
 class AudioQualityTest(TestCase):

@@ -3,9 +3,9 @@ from difflib import SequenceMatcher
 import re
 import unicodedata
 
-from commands import ENGLISH_REQUEST, WAKE_PREFIX, compound_order, prohibition, target_name
+from jarvis.commands.parser import ENGLISH_REQUEST, WAKE_PREFIX, compound_order, prohibition, target_name
 
-from intent_words import colloquial_verb
+from jarvis.commands.words import colloquial_verb
 
 UNSAFE = re.compile(r"\b(?:no|nunca|jamas|excepto|quizas|cuando|si acaso|a lo mejor|y luego|"
                     r"imagina|supongamos|dijiste|dijo|dije|dice|dicen|dile|digan|decir|por ejemplo|"

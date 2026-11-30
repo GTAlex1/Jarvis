@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from hmac import compare_digest
 from secrets import randbelow, token_urlsafe
 
-from permissions import CODE
+from jarvis.security.permissions import CODE
 
 UNVERIFIED = "<biometrics-disabled>"
 

@@ -8,8 +8,8 @@ from pathlib import Path
 import re
 import time
 
-from tray_theme import ICONS, appearance
-from updater import VERSION
+from jarvis.ui.tray_theme import ICONS, appearance
+from jarvis.updates.updater import VERSION
 
 # The suffix distinguishes this project's objects from other apps named JARVIS.
 WINDOW_CLASS = "GTAlex1.Jarvis.Resident.57D0676F"
@@ -159,7 +159,7 @@ def request_handover(active):
 
 
 def handover_kind(active, version):
-    from updater import version_tuple
+    from jarvis.updates.updater import version_tuple
 
     if not active or not active.version:
         return "manual"

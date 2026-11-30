@@ -6,7 +6,7 @@ from pathlib import Path, PureWindowsPath
 import re
 import subprocess
 
-from app_catalog import Application, Catalog, Discovery, Identity, collect_source, name_key
+from jarvis.applications.catalog import Application, Catalog, Discovery, Identity, collect_source, name_key
 
 CURRENT_VERSION = r"Software\Microsoft\Windows\CurrentVersion"
 BLOCKED_EXECUTABLE = re.compile(
@@ -184,7 +184,7 @@ def registered_apps(uninstall):
 
 
 def portable_folders():
-    from preferences import application_folders
+    from jarvis.core.preferences import application_folders
 
     folders = application_folders()
     home = Path.home()
@@ -222,7 +222,7 @@ def local_exists(path, directory=False):
 
 def provider_client(app):
     from dataclasses import replace
-    from game_providers import LAUNCHERS
+    from jarvis.applications.game_providers import LAUNCHERS
 
     kind, _, value = app.route.value.partition("|")
     if app.source not in {"hoyoplay", "riot"} or kind not in {"file", "appsfolder", "shortcut"}:
@@ -233,7 +233,7 @@ def provider_client(app):
 
 
 def valid_route(app):
-    from game_providers import provider_uri
+    from jarvis.applications.game_providers import provider_uri
 
     route = app.route
     if route.kind == "provider_client":
@@ -247,7 +247,7 @@ def valid_route(app):
     if route.kind == "unavailable":
         return bool(roots)
     if route.kind == "riot_product":
-        from game_providers import riot_entry
+        from jarvis.applications.game_providers import riot_entry
         return riot_entry(app, Path(os.environ.get("PROGRAMDATA") or Path.home())) is not None
     if route.kind == "file":
         return bool(existing_exe(route.value))
@@ -296,7 +296,7 @@ def verify_product_link(app, inspect=inspect_shortcut):
 def start_application(app):
     if not valid_route(app):
         raise OSError("La ruta de la aplicación ya no está disponible o no es compatible.")
-    from game_providers import read_shortcut_url, riot_entry
+    from jarvis.applications.game_providers import read_shortcut_url, riot_entry
 
     route = app.route
     if route.kind == "provider_client":
@@ -326,7 +326,7 @@ def catalog():
 
 
 def windows_inventory():
-    from game_providers import GAME_STORES, LAUNCHERS, classify_shortcuts, game_app, game_entries
+    from jarvis.applications.game_providers import GAME_STORES, LAUNCHERS, classify_shortcuts, game_app, game_entries
 
     failed = set()
     (shell,) = collect_source("Windows", lambda: (inventory(),), failed, ("start", "shortcut")) or ({},)

@@ -10,6 +10,8 @@ import sys
 import tempfile
 from urllib.request import Request, urlopen
 
+from jarvis.paths import ASSETS
+
 VERSION = "0.6.5-rc.5"
 REPO = "GTAlex1/Jarvis"
 ASSET = "JARVIS.exe"
@@ -139,7 +141,7 @@ VERSION_TAG = re.compile(
 STAGES = {"alpha": 0, "beta": 1, "rc": 2, "": 3}
 CHANNELS = {"stable": {3}, "experimental": {0, 1, 2, 3}, "beta": {1, 2, 3}, "development": {0, 1, 2, 3}}
 POLICY_URL = f"https://raw.githubusercontent.com/{REPO}/refs/heads/dev/0.6.5-universal-apps/assets/release-policy.json"
-POLICY_FILE = Path(__file__).resolve().parent / "assets/release-policy.json"
+POLICY_FILE = ASSETS / "release-policy.json"
 BLOCKED = {"defectuosa", "retirada"}
 
 

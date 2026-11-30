@@ -2,12 +2,12 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from commands import parse
-from dialogue import Dialogue
-from jarvis import execute
-from preferences import VoiceSettings
-from voice_recognition import Transcript
-from voice_service import VoiceService
+from jarvis.commands.parser import parse
+from jarvis.core.dialogue import Dialogue
+from jarvis.windows.desktop import execute
+from jarvis.core.preferences import VoiceSettings
+from jarvis.voice.recognition import Transcript
+from jarvis.voice.service import VoiceService
 
 
 class SemanticReliability(unittest.TestCase):
@@ -36,7 +36,7 @@ class SemanticReliability(unittest.TestCase):
                                    (0.90, "no abras spotify")):
             transcript = Transcript("abre spotify", 0.91, words=(("abre", 0, 0.4, score),
                                                                 ("spotify", 0.4, 1.2, 1.0)))
-            with patch("voice_service.alternative_transcripts", return_value=(alternative,)), patch.object(service, "command_model"):
+            with patch("jarvis.voice.service.alternative_transcripts", return_value=(alternative,)), patch.object(service, "command_model"):
                 turn = service.interpret(transcript, Dialogue(), VoiceSettings(), 0, "owner", b"pcm")
             self.assertIn("abrir o cerrar", turn.speech)
             service.submit.assert_not_called()
@@ -44,7 +44,7 @@ class SemanticReliability(unittest.TestCase):
 
 class VoiceLabTest(unittest.TestCase):
     def test_accuracy_and_opposite_action_are_reported_independently(self):
-        from voice_lab import measure, summary
+        from jarvis.voice.lab import measure, summary
 
         result = measure("Abre Spotify", b"same PCM", lambda clip: "Cierra Spotify")
         self.assertEqual((result.errors, result.words, result.intent_hit, result.target_hit, result.opposite),
@@ -54,8 +54,8 @@ class VoiceLabTest(unittest.TestCase):
 
 class ContextualNameTest(unittest.TestCase):
     def test_observed_mixed_language_names_are_never_automatically_selected(self):
-        from app_catalog import resolve
-        from voice_context import ContextTitle
+        from jarvis.applications.catalog import resolve
+        from jarvis.voice.context import ContextTitle
 
         names = ("VALORANT", "Honkai Star Rail", "Genshin Impact", "Rocket League", "Fortnite", "Epic Games", "Discord")
         for text, desired in (("valorando", "VALORANT"), ("john caí estar redil", "Honkai Star Rail"),
@@ -66,8 +66,8 @@ class ContextualNameTest(unittest.TestCase):
             self.assertTrue(confirm, text)
 
     def test_weak_exact_name_requires_confirmation_and_secondary_cannot_pick_unrelated_app(self):
-        from app_catalog import resolve
-        from voice_context import ContextTitle
+        from jarvis.applications.catalog import resolve
+        from jarvis.voice.context import ContextTitle
 
         lookup = lambda name: (name,)
         self.assertEqual(resolve(ContextTitle("Spotify", target_uncertain=True), ("Spotify",), lookup),
@@ -77,8 +77,8 @@ class ContextualNameTest(unittest.TestCase):
 
 class PlaybackSecurityTest(unittest.TestCase):
     def test_clear_playback_cannot_authorize_desktop_action_with_biometrics_off(self):
-        from call_audio import needs_clean_turn
-        from permissions import BUTTON, SecurityPolicy
+        from jarvis.voice.call_audio import needs_clean_turn
+        from jarvis.security.permissions import BUTTON, SecurityPolicy
 
         words = Transcript("abre Spotify", 0.99, words=(("abre", 0, 1, .99), ("spotify", 1, 2, .99)))
         self.assertTrue(needs_clean_turn(words, True, False, True))
@@ -90,7 +90,7 @@ class PlaybackSecurityTest(unittest.TestCase):
 
 class MonitorFrameTest(unittest.TestCase):
     def test_relative_to_primary_and_region_of_current_display(self):
-        from monitors import Display, reference_screen, select_display
+        from jarvis.core.monitors import Display, reference_screen, select_display
 
         positions = {2: (0, 0, 1920, 1080), 1: (1920, 0, 3840, 1080), 6: (0, -1080, 1920, 0)}
         displays = {n: Display(n, bounds, bounds, n == 2) for n, bounds in positions.items()}
@@ -109,15 +109,15 @@ class MonitorFrameTest(unittest.TestCase):
 
 class GameRouteTest(unittest.TestCase):
     def test_product_shortcut_changed_to_generic_is_rejected(self):
-        from game_providers import classify_shortcuts
-        from windows_catalog import verify_product_link
+        from jarvis.applications.game_providers import classify_shortcuts
+        from jarvis.windows.catalog import verify_product_link
 
         client = r"D:\Games\HoYoPlay\hyp.exe"
         row = {"Name": "Honkai Star Rail", "Path": r"D:\Inicio\Honkai Star Rail.lnk",
                "Target": client, "Arguments": "--gamebiz=hkrpg_global"}
-        with patch("game_providers.existing_exe", return_value=client):
+        with patch("jarvis.applications.game_providers.existing_exe", return_value=client):
             game, = classify_shortcuts([row])
-        with patch("windows_catalog.existing_exe", return_value=client):
+        with patch("jarvis.windows.catalog.existing_exe", return_value=client):
             verify_product_link(game, lambda path: (client, row["Arguments"]))
             with self.assertRaisesRegex(OSError, "cambió"):
                 verify_product_link(game, lambda path: (client, ""))
@@ -125,7 +125,7 @@ class GameRouteTest(unittest.TestCase):
 
 class HistoryTest(unittest.TestCase):
     def test_compound_history_describes_both_intents_and_incomplete_action(self):
-        from commands import intent_labels
+        from jarvis.commands.parser import intent_labels
 
         self.assertEqual(intent_labels("Abre la calculadora y cierre Spotify"), ("abrir", "cerrar"))
         self.assertEqual(intent_labels("Cierra Spotify y abre"), ("cerrar", "acción incompleta"))

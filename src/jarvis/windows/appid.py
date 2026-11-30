@@ -3,7 +3,7 @@ import ctypes as c
 from ctypes import wintypes as w
 from uuid import UUID
 
-from windows_tray import bind
+from jarvis.windows.tray import bind
 
 
 class GUID(c.Structure):

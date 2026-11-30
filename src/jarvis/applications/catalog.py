@@ -8,8 +8,8 @@ import re
 from threading import Lock
 from time import time
 
-from command_language import phonetic_score, simplify
-from voice_context import contextual_score
+from jarvis.commands.language import phonetic_score, simplify
+from jarvis.voice.context import contextual_score
 
 
 @dataclass(frozen=True)

@@ -3,8 +3,8 @@ from ctypes import wintypes as w
 import sys
 import unittest
 from unittest.mock import patch, Mock
-from commands import parse, rectangle
-from jarvis import Desktop, execute, matching_windows
+from jarvis.commands.parser import parse, rectangle
+from jarvis.windows.desktop import Desktop, execute, matching_windows
 
 
 class CommandsTest(unittest.TestCase):
@@ -69,7 +69,7 @@ class CommandsTest(unittest.TestCase):
 
     def test_builtin_open_does_not_require_start_menu(self):
         desktop = Desktop.__new__(Desktop)
-        with patch("jarvis.os.startfile", create=True) as launch:
+        with patch("jarvis.windows.desktop.os.startfile", create=True) as launch:
             self.assertIn("Solicité", execute(desktop, "abre configuración de sonido"))
             launch.assert_called_once_with("ms-settings:sound")
 

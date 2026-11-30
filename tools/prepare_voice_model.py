@@ -4,7 +4,7 @@ from io import BytesIO
 from urllib.request import urlopen
 from zipfile import ZipFile
 
-from voice_recognition import MODEL_PATH, SPEAKER_MODEL_PATH
+from jarvis.voice.recognition import MODEL_PATH, SPEAKER_MODEL_PATH
 
 MODELS = (
     (MODEL_PATH, 39817833, "09b239888f633ef2f0b4e09736e3d9936acfd810bc65d53fad45261762c6511f"),

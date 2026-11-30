@@ -8,20 +8,20 @@ import re
 import subprocess
 import sys
 import unicodedata
-from commands import HELP, parse, rectangle
-from dialogue import Clarification, SelectedCommand, TargetOption
-from app_catalog import Application, Identity, labels, name_key, resolve
-from lifecycle import LifecycleMonitor, product_owner
-from app_launch import LaunchMonitor, launch_verified, matches_identity
-from windows_catalog import catalog, start_application, valid_route, web_identity
-from windows_instances import WindowsInstances
-from windows_visibility import WindowsVisibility
-from windows_actions import window_denied
-from windows_monitors import DisplayMetadata
-from monitors import Display, covers_work_area, reference_screen, select_display
-from permissions import ALLOW, BLOCK, classify
-from voice_context import ContextOrder, ContextTitle, TARGET_ACTIONS
-from voice_authorization import ExitAction, LocalApproval, PowerAction, RejectedAction
+from jarvis.commands.parser import HELP, parse, rectangle
+from jarvis.core.dialogue import Clarification, SelectedCommand, TargetOption
+from jarvis.applications.catalog import Application, Identity, labels, name_key, resolve
+from jarvis.applications.lifecycle import LifecycleMonitor, product_owner
+from jarvis.applications.launch import LaunchMonitor, launch_verified, matches_identity
+from jarvis.windows.catalog import catalog, start_application, valid_route, web_identity
+from jarvis.windows.instances import WindowsInstances
+from jarvis.windows.visibility import WindowsVisibility
+from jarvis.windows.actions import window_denied
+from jarvis.windows.monitors import DisplayMetadata
+from jarvis.core.monitors import Display, covers_work_area, reference_screen, select_display
+from jarvis.security.permissions import ALLOW, BLOCK, classify
+from jarvis.voice.context import ContextOrder, ContextTitle, TARGET_ACTIONS
+from jarvis.security.authorization import ExitAction, LocalApproval, PowerAction, RejectedAction
 
 
 def normalize(value):
@@ -207,13 +207,13 @@ class Desktop:
         self.launch_results = deque(maxlen=12)
         self.on_launch = lambda _result: None
         self.launch_monitor = LaunchMonitor(self.running, start_application, self.launch_changed)
-        from preferences import lifecycle_settings
+        from jarvis.core.preferences import lifecycle_settings
         self.lifecycle_settings = lifecycle_settings()
         self.lifecycle = LifecycleMonitor(self.running, self.close_launcher, self.lifecycle_changed,
                                           self.launch_monitor.has_pending)
 
     def lifecycle_changed(self, message):
-        from app_launch import LaunchResult
+        from jarvis.applications.launch import LaunchResult
         self.launch_changed(LaunchResult("cierre", message))
 
     def close_launcher(self, candidate):
@@ -272,7 +272,7 @@ class Desktop:
                 for number, display in self.displays(with_metadata=False)[0].items()}
 
     def list_screens(self):
-        from preferences import display_aliases
+        from jarvis.core.preferences import display_aliases
         aliases = display_aliases()
         return "\n".join(
             f"{number}: {item.bounds}" + (" (principal)" if item.primary else "")
@@ -503,7 +503,7 @@ class Desktop:
         handle, name, _ = (self.select_window(title, selection, voice) if selection or voice
                            else self.select_window(title))
         if hasattr(self, "display_metadata"):
-            from preferences import display_aliases
+            from jarvis.core.preferences import display_aliases
             named = isinstance(screen, tuple) and screen[0] == "alias"
             displays, handles = self.displays(with_metadata=named)
             current = handles.get(self.display_metadata.monitor_for_window(handle, 2))
@@ -679,8 +679,8 @@ def main():
     if sys.platform != "win32":
         print("JARVIS necesita Windows 10 o 11 para controlar el escritorio.")
         return 1
-    from assistant import Assistant
-    from windows_tray import single_instance
+    from jarvis.core.assistant import Assistant
+    from jarvis.windows.tray import single_instance
 
     with single_instance() as first:
         if not first:

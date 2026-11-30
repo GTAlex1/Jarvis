@@ -2,7 +2,7 @@ import sys
 import unittest
 from unittest.mock import Mock, patch
 
-from preferences import startup_command
+from jarvis.core.preferences import startup_command
 
 
 class StartupCommandTest(unittest.TestCase):
@@ -28,9 +28,9 @@ class ResidentTest(unittest.TestCase):
     def test_native_tray_reopens_the_only_instance(self):
         import tkinter as tk
 
-        from jarvis_gui import create_panel
-        from resident import Resident
-        from windows_tray import show_running_instance, single_instance
+        from jarvis.ui.gui import create_panel
+        from jarvis.core.resident import Resident
+        from jarvis.windows.tray import show_running_instance, single_instance
 
         with single_instance() as first:
             self.assertTrue(first)
@@ -39,10 +39,10 @@ class ResidentTest(unittest.TestCase):
 
             root = tk.Tk()
             root.withdraw()
-            with (patch("resident.microphone_enabled", return_value=True),
-                  patch("resident.starts_with_windows", return_value=False),
-                  patch("resident.set_microphone") as microphone,
-                  patch("resident.set_startup") as startup):
+            with (patch("jarvis.core.resident.microphone_enabled", return_value=True),
+                  patch("jarvis.core.resident.starts_with_windows", return_value=False),
+                  patch("jarvis.core.resident.set_microphone") as microphone,
+                  patch("jarvis.core.resident.set_startup") as startup):
                 resident = Resident(root, Mock(), create_panel)
                 try:
                     self.assertTrue(resident.tray.add_icon(), "No se pudo registrar el icono en Explorer.")
@@ -89,7 +89,7 @@ class ResidentTest(unittest.TestCase):
 
 class ResidentLogicTest(unittest.TestCase):
     def test_successful_update_uses_complete_shutdown(self):
-        from resident import Resident
+        from jarvis.core.resident import Resident
 
         resident = Resident.__new__(Resident)
         resident.root = Mock()

@@ -4,20 +4,20 @@ import json
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from benchmark_voice import CASES, benchmark
-from biometric_audio import Reason
-from biometric_audio import Reading
-from command_language import normalize_order
-from commands import parse
-from dialogue import Clarification, Dialogue
-from jarvis import Desktop, execute
-from permissions import SecurityPolicy
-from preferences import VoiceSettings, adaptation_settings
-from test_voice import PROFILE, SAMPLE
-from updater import latest_update, version_tuple
-from voice_recognition import Conversation, Transcript
-from voice_service import VoiceService
-from voice_adaptation import Adaptation
+from tools.benchmark_voice import CASES, benchmark
+from jarvis.security.biometric_audio import Reason
+from jarvis.security.biometric_audio import Reading
+from jarvis.commands.language import normalize_order
+from jarvis.commands.parser import parse
+from jarvis.core.dialogue import Clarification, Dialogue
+from jarvis.windows.desktop import Desktop, execute
+from jarvis.security.permissions import SecurityPolicy
+from jarvis.core.preferences import VoiceSettings, adaptation_settings
+from tests.test_voice import PROFILE, SAMPLE
+from jarvis.updates.updater import latest_update, version_tuple
+from jarvis.voice.recognition import Conversation, Transcript
+from jarvis.voice.service import VoiceService
+from jarvis.voice.adaptation import Adaptation
 
 
 class IntentTest(TestCase):
@@ -46,7 +46,7 @@ class IntentTest(TestCase):
         desktop = Desktop.__new__(Desktop)
         desktop.applications = lambda: [("Spotify", "AppId"), ("Spotify", "appid")]
         policy = SecurityPolicy("Libertad")
-        with patch("jarvis.os.startfile", create=True) as launch:
+        with patch("jarvis.windows.desktop.os.startfile", create=True) as launch:
             result = execute(desktop, "abre spotify", conversational=True, policy=policy)
             self.assertIsInstance(result, str)
             launch.assert_called_once()
@@ -68,7 +68,7 @@ class IntentTest(TestCase):
             Adaptation(True, (("  ", "Spotify"),))
         with self.assertRaises(ValueError):
             Adaptation(True, (("prueba", "no abras Chrome"),))
-        with patch("preferences.read_value", return_value='{"enabled":true,"aliases":[["es potify","Spotify"]]}'):
+        with patch("jarvis.core.preferences.read_value", return_value='{"enabled":true,"aliases":[["es potify","Spotify"]]}'):
             self.assertEqual(adaptation_settings().apply("abre es potify"), "abre spotify")
         self.assertTrue(settings.enabled)
 
@@ -113,8 +113,8 @@ class AuthorizationTest(TestCase):
         with (patch.object(service, "recognize", return_value=decoder),
               patch.object(service, "sample", return_value=Reading(None, sample=SAMPLE)),
               patch.object(service, "play", return_value=("", False)),
-              patch("voice_service.verify", return_value=(Reason.ACCEPTED, PROFILE.id)) as verify,
-              patch("voice_service.PLAYBACK_GUARD_SECONDS", 0)):
+              patch("jarvis.voice.service.verify", return_value=(Reason.ACCEPTED, PROFILE.id)) as verify,
+              patch("jarvis.voice.service.PLAYBACK_GUARD_SECONDS", 0)):
             service.listen(capture, detector, VoiceSettings(enabled=True))
         self.assertEqual(verify.call_args.args[1:3], (b"order", b""))
         self.assertEqual([event["fase"] for event in service.recent_stages],
@@ -124,7 +124,7 @@ class AuthorizationTest(TestCase):
 
 class RecognitionCorpusTest(TestCase):
     def test_release_corpus_has_intended_and_negative_cases(self):
-        from voice_recognition import MODEL_PATH
+        from jarvis.voice.recognition import MODEL_PATH
 
         if not MODEL_PATH.is_dir():
             self.skipTest("Modelo local ausente")
@@ -152,5 +152,5 @@ class VersionTest(TestCase):
                     dict(tag_name="v0.9.0-alpha.1", prerelease=True, assets=asset)]
         for channel, expected in (("stable", "v0.6.5"), ("beta", "v0.7.0-rc.1"),
                                   ("development", "v0.9.0-alpha.1")):
-            with patch("updater.urlopen", return_value=BytesIO(json.dumps(versions).encode())):
+            with patch("jarvis.updates.updater.urlopen", return_value=BytesIO(json.dumps(versions).encode())):
                 self.assertEqual(latest_update(channel)[0], expected)

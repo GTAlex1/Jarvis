@@ -2,8 +2,8 @@
 import re
 import unicodedata
 
-from wake_word import WAKE_WORD
-from intent_words import colloquial_verb
+from jarvis.voice.wake_word import WAKE_WORD
+from jarvis.commands.words import colloquial_verb
 WAKE_PREFIX = re.compile(r"^(?:oye )?" + re.escape(WAKE_WORD.casefold()) + r"[, ]+")
 
 
@@ -170,7 +170,7 @@ def compound_order(text):
 
 
 def parse(command):
-    from command_language import normalize_order
+    from jarvis.commands.language import normalize_order
     value = normalize_order(command)
     if not value:
         return None
@@ -257,7 +257,7 @@ INTENT_LABELS = {
 
 
 def intent_labels(command):
-    from command_language import normalize_order
+    from jarvis.commands.language import normalize_order
 
     text = normalize_order(command)
     parts = compound_clauses(text) or (text,)

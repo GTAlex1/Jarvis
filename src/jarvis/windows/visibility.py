@@ -2,7 +2,7 @@
 import ctypes as c
 from ctypes import wintypes as w
 
-from windows_tray import bind
+from jarvis.windows.tray import bind
 
 APP_WINDOW = 0x00040000
 TOOL_WINDOW = 0x00000080

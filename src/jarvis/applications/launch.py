@@ -28,7 +28,7 @@ def matches_identity(app, running):
         ))
     name = path.name.casefold()
     if app.game:
-        from game_providers import LAUNCHERS
+        from jarvis.applications.game_providers import LAUNCHERS
         if (path.stem.casefold() in LAUNCHERS or name.startswith(("crash", "unins", "install"))
                 or re.search(r"launcher|bootstrap|anticheat|redist|setup|helper|overlay|update", name)):
             return False
@@ -87,7 +87,7 @@ class PendingLaunch:
 
 def launch_progress(app, before, instances, deadline, now):
     """Describe evidence from the product separately from its launcher."""
-    from game_providers import LAUNCHERS
+    from jarvis.applications.game_providers import LAUNCHERS
 
     matching = {instance for instance in instances if matches_identity(app, instance)}
     fresh = matching - before
@@ -122,7 +122,7 @@ class LaunchMonitor:
     def submit(self, app):
         if app.route.kind == "unavailable":
             return launch_verified(app, self.observe, self.launch).message
-        from game_providers import LAUNCHERS
+        from jarvis.applications.game_providers import LAUNCHERS
         try:
             instances = tuple(self.observe())
             matching = tuple(item for item in instances if matches_identity(app, item))

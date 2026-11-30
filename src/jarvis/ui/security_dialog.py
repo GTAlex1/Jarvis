@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from permissions import CATEGORIES, LOCAL, METHODS, PRESETS, SecurityPolicy
+from jarvis.security.permissions import CATEGORIES, LOCAL, METHODS, PRESETS, SecurityPolicy
 
 
 class SecurityDialog:

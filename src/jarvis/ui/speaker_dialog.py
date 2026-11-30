@@ -3,7 +3,7 @@ from dataclasses import replace
 import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk
 
-from speakers import ENROLLMENT_FRAMES, MAX_PROFILES, MIN_FRAMES, Profile, SAMPLES_REQUIRED, identify, profile_name
+from jarvis.security.speakers import ENROLLMENT_FRAMES, MAX_PROFILES, MIN_FRAMES, Profile, SAMPLES_REQUIRED, identify, profile_name
 
 
 class SpeakerDialog:

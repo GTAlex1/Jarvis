@@ -6,13 +6,11 @@ from pathlib import Path
 import re
 import sys
 from statistics import median
-import subprocess
-from tempfile import TemporaryDirectory
-import wave
 from time import perf_counter, process_time
 import zlib
 
-FIXTURES = Path(__file__).resolve().parent / "tests" / "voice"
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "tests" / "voice"
 CASES = {
     "help": ("help",),
     "calc": ("open", "calculadora"),
@@ -44,28 +42,28 @@ def child_cpu():
         return 0.0
 
 
-def whisper_cli(binary, model, use_gpu, audio):
-    binary, model = Path(binary).resolve(), Path(model).resolve()
-    with TemporaryDirectory(prefix="jarvis-corpus-") as folder:
-        clip = Path(folder) / "synthetic.wav"
-        with wave.open(str(clip), "wb") as stream:
-            stream.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
-            stream.writeframes(audio)
-        command = [str(binary), "-m", str(model), "-f", str(clip), "-l", "es",
-                   "-t", "2", "-bs", "1", "-nt", "-np"]
-        if not use_gpu:
-            command.append("-ng")
-        result = subprocess.run(command, text=True, encoding="utf-8", check=True,
-                                capture_output=True, timeout=40)
-        return " ".join(result.stdout.split())
-
-
 def benchmark(source, whisper_path, cpp=None, ggml=None, vulkan=False):
-    sys.path.insert(0, str(Path(source).resolve()))
-    from command_language import normalize_order
-    from commands import parse
+    source = Path(source).resolve()
+    packaged_source = (source / "src" / "jarvis").is_dir()
+    if cpp and not packaged_source:
+        from jarvis.voice.whisper import whisper_cli
+
+    if packaged_source:
+        sys.path.insert(0, str(source / "src"))
+        from jarvis.commands.language import normalize_order
+        from jarvis.commands.parser import parse
+        from jarvis.voice import recognition as voice
+    else:
+        # Archived revisions stored their modules directly at the checkout root.
+        sys.path.insert(0, str(source))
+        from command_language import normalize_order
+        from commands import parse
+        import voice_recognition as voice
 
     if cpp:
+        if packaged_source:
+            from jarvis.voice.whisper import whisper_cli
+
         def command(audio):
             text = whisper_cli(cpp, ggml, vulkan, audio)
             started = bool(re.match(r"(?i)^jarvis\b[, ]*", text))
@@ -85,8 +83,6 @@ def benchmark(source, whisper_path, cpp=None, ggml=None, vulkan=False):
                     bool(re.match(r"(?i)^jarvis\b", text)), text)
 
     else:
-        import voice_recognition as voice
-
         model = voice.spanish_model()
 
         def command(audio):
@@ -138,7 +134,7 @@ def benchmark(source, whisper_path, cpp=None, ggml=None, vulkan=False):
 
 def cli():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", default=Path(__file__).resolve().parent)
+    parser.add_argument("--source", default=ROOT)
     parser.add_argument("--whisper-path", help="Local CTranslate2 Whisper model folder")
     parser.add_argument("--whisper-cpp", help="Ruta al binario whisper-cli para pruebas sintéticas")
     parser.add_argument("--whisper-ggml", help="Ruta al modelo local GGML para whisper.cpp")

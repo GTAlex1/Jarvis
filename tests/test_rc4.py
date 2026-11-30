@@ -2,12 +2,12 @@
 import unittest
 from unittest.mock import Mock
 
-from command_language import normalize_order
-from commands import parse
-from dialogue import Dialogue
-from jarvis import execute
-from permissions import SecurityPolicy
-from wake_word import BYTES_PER_SECOND, VoiceActivity
+from jarvis.commands.language import normalize_order
+from jarvis.commands.parser import parse
+from jarvis.core.dialogue import Dialogue
+from jarvis.windows.desktop import execute
+from jarvis.security.permissions import SecurityPolicy
+from jarvis.voice.wake_word import BYTES_PER_SECOND, VoiceActivity
 
 
 class SafetyRegression(unittest.TestCase):
@@ -44,13 +44,13 @@ class GameRegression(unittest.TestCase):
         from dataclasses import replace
         from pathlib import Path
         from unittest.mock import patch
-        from game_providers import riot_entry, riot_games
+        from jarvis.applications.game_providers import riot_entry, riot_games
 
         client = r"D:\Apps\Riot Client\RiotClientServices.exe"
         path = r"F:\Games\VALORANT\live"
-        with (patch("game_providers.json_metadata", return_value={"associated_client": {path: client}}),
-              patch("game_providers.existing_exe", side_effect=lambda value: value),
-              patch("game_providers.Path.is_dir", return_value=True)):
+        with (patch("jarvis.applications.game_providers.json_metadata", return_value={"associated_client": {path: client}}),
+              patch("jarvis.applications.game_providers.existing_exe", side_effect=lambda value: value),
+              patch("jarvis.applications.game_providers.Path.is_dir", return_value=True)):
             app, = riot_games(Path("."), ())
             self.assertEqual(riot_entry(app, Path(".")), (client, "--launch-product=valorant --launch-patchline=live"))
             self.assertIsNone(riot_entry(replace(app, name="League of Legends"), Path(".")))
@@ -58,19 +58,19 @@ class GameRegression(unittest.TestCase):
 
     def test_generic_hoyoplay_shortcut_only_offers_manual_route(self):
         from unittest.mock import patch
-        from game_providers import classify_shortcuts
+        from jarvis.applications.game_providers import classify_shortcuts
 
         link = {"Name": "Honkai Star Rail", "Path": r"D:\Menu\Honkai Star Rail.lnk",
                 "Target": r"F:\Games\HoYoPlay\hyp.exe"}
-        with patch("game_providers.existing_exe", side_effect=lambda value: value):
+        with patch("jarvis.applications.game_providers.existing_exe", side_effect=lambda value: value):
             distinct, = classify_shortcuts([dict(link, Arguments="--gamebiz=hkrpg_global")])
             generic, = classify_shortcuts([link])
         self.assertEqual(distinct.route.kind, "shortcut")
         self.assertEqual(generic.route.kind, "provider_client")
 
     def test_existing_client_is_observed_without_sending_another_request(self):
-        from app_catalog import Application, Identity
-        from app_launch import LaunchMonitor, Running
+        from jarvis.applications.catalog import Application, Identity
+        from jarvis.applications.launch import LaunchMonitor, Running
 
         game = Application("A game", "hoyoplay", Identity("provider_client", "file|X"), game=True,
                            note="Selecciona el juego y pulsa Jugar.")
@@ -88,7 +88,7 @@ class GameRegression(unittest.TestCase):
 class PrivilegesRegression(unittest.TestCase):
     def test_access_denied_reports_elevation_without_retrying(self):
         from unittest.mock import patch
-        from jarvis import Desktop
+        from jarvis.windows.desktop import Desktop
 
         desktop = Desktop.__new__(Desktop)
         desktop.api = Mock()
@@ -97,7 +97,7 @@ class PrivilegesRegression(unittest.TestCase):
         desktop.window_label = lambda *args: "HoYoPlay"
         desktop.instances = Mock()
         desktop.instances.elevated.return_value = True
-        with patch("jarvis.c.get_last_error", create=True, return_value=5):
+        with patch("jarvis.windows.desktop.c.get_last_error", create=True, return_value=5):
             result = desktop.window_action("close", "hoyoplay")
         self.assertEqual(result.reason, "acceso_denegado")
         self.assertIn("permisos elevados", str(result))
@@ -110,8 +110,8 @@ class SpokenTargetRegression(unittest.TestCase):
             self.assertEqual(parse(normalize_order(phrase)), ("close", "spotify"))
 
     def test_isolated_audio_uses_target_timestamp_and_never_the_verb(self):
-        from voice_context import target_audio
-        from voice_recognition import Transcript
+        from jarvis.voice.context import target_audio
+        from jarvis.voice.recognition import Transcript
 
         pcm = b"\x00\x00" * 8000 + b"\xff\xff" * 16000
         utterance = Transcript("abre rocket lic", .80, words=(("abre", .05, .50, .95),
@@ -121,8 +121,8 @@ class SpokenTargetRegression(unittest.TestCase):
         self.assertEqual(target_audio(utterance, "otra aplicación", pcm), b"")
 
     def test_acoustic_hint_only_selects_a_candidate_for_confirmation(self):
-        from app_catalog import Application, Identity, labels, resolve
-        from voice_context import ContextTitle
+        from jarvis.applications.catalog import Application, Identity, labels, resolve
+        from jarvis.voice.context import ContextTitle
 
         game = Application("Epic Games", "shortcut", Identity("shortcut", "app"))
         result, approximate = resolve(ContextTitle("epic gueims", ("Epic Games",)), [game], labels)
@@ -133,7 +133,7 @@ class SpokenTargetRegression(unittest.TestCase):
 
 class ConversationAudioRegression(unittest.TestCase):
     def test_output_before_intervention_does_not_penalize_a_clear_order(self):
-        from call_audio import PlaybackActivity
+        from jarvis.voice.call_audio import PlaybackActivity
 
         monitor = PlaybackActivity()
         monitor.recent.extend(((3.7, 0.18), (3.9, .15), (4.2, 0.0), (4.4, .05), (4.6, 0)))
@@ -145,7 +145,7 @@ class ConversationAudioRegression(unittest.TestCase):
 
 class WindowVisibilityRegression(unittest.TestCase):
     def test_filter_uses_window_properties_and_keeps_minimised_documents(self):
-        from windows_visibility import APP_WINDOW, NO_ACTIVATE, TOOL_WINDOW, manageable
+        from jarvis.windows.visibility import APP_WINDOW, NO_ACTIVATE, TOOL_WINDOW, manageable
 
         self.assertTrue(manageable(0, False, False, True, False))
         self.assertTrue(manageable(APP_WINDOW, True, False, False, True))
@@ -171,7 +171,7 @@ class MonitorRegression(unittest.TestCase):
             self.assertEqual(parse(normalize_order(utterance)), expected, utterance)
 
     def test_topology_with_nonconsecutive_numbers_and_identical_models(self):
-        from monitors import Display, map_rectangles, select_display
+        from jarvis.core.monitors import Display, map_rectangles, select_display
 
         specs = {2: (0, 0, 1920, 1080), 1: (1920, 0, 4480, 1440), 6: (200, -1200, 2120, 0)}
         displays = {num: Display(num, bounds, bounds, num == 2, str(num), "X-100", dpi=120)
@@ -186,7 +186,7 @@ class MonitorRegression(unittest.TestCase):
         self.assertLess(map_rectangles(displays, 640, 320)[6][1], map_rectangles(displays, 640, 320)[2][1])
 
     def test_edid_reads_name_and_rejects_corrupt_bytes(self):
-        from windows_monitors import read_edid
+        from jarvis.windows.monitors import read_edid
 
         raw = bytearray(128)
         raw[:8] = b"\x00\xff\xff\xff\xff\xff\xff\x00"

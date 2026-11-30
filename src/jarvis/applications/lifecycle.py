@@ -5,8 +5,8 @@ from pathlib import PureWindowsPath
 from threading import Event, Lock
 from time import monotonic
 
-from app_catalog import name_key
-from app_launch import matches_identity
+from jarvis.applications.catalog import name_key
+from jarvis.applications.launch import matches_identity
 
 
 @dataclass(frozen=True)
@@ -26,7 +26,7 @@ def product_owner(instance, catalog):
 
 
 def associated_launchers(game, instances, catalog):
-    from game_providers import LAUNCHERS
+    from jarvis.applications.game_providers import LAUNCHERS
     # Require both a provider and the exact path of a local launcher registered
     # by Windows. Process names alone never authorize a second close.
     paths = {PureWindowsPath(e.value) for app in catalog if not app.game for e in app.evidence

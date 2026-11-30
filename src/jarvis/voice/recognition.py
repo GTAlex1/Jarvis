@@ -2,9 +2,9 @@
 from dataclasses import dataclass, replace
 import json
 
-from speakers import VoiceSample
+from jarvis.security.speakers import VoiceSample
 
-from wake_word import ASSETS, CHUNK_FRAMES, RATE, SAMPLE_BYTES, WakeDetector
+from jarvis.voice.wake_word import ASSETS, CHUNK_FRAMES, RATE, SAMPLE_BYTES, WakeDetector
 
 MODEL_PATH = ASSETS / "vosk-model-small-es-0.42"
 SPEAKER_MODEL_PATH = ASSETS / "vosk-model-spk-0.4"
@@ -126,7 +126,7 @@ class RecognitionProbe:
 
 def spanish_model():
     if not (MODEL_PATH / "am" / "final.mdl").is_file():
-        raise OSError("Falta el modelo español. Desde el código, ejecuta python prepare_voice_model.py.")
+        raise OSError("Falta el modelo español. Desde el código, ejecuta python -m tools.prepare_voice_model.")
     from vosk import Model, SetLogLevel
 
     SetLogLevel(-1)
@@ -225,8 +225,8 @@ class Conversation:
             self.notify("waiting")
 
     def resolved(self, transcript, timeout=False):
-        from command_language import normalize_order
-        from commands import parse
+        from jarvis.commands.language import normalize_order
+        from jarvis.commands.parser import parse
 
         primary = self.command_text(transcript)
         if not self.activation or self.recover is None:

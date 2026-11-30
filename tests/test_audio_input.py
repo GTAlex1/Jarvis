@@ -6,7 +6,7 @@ from threading import Event
 import unittest
 from unittest.mock import Mock, patch
 
-from audio_input import (
+from jarvis.voice.audio_input import (
     BACKENDS, AudioFormat, CaptureError, DefaultInputChanged, Microphone,
     PcmConverter, Route, capture_input, group_routes, input_formats, reject_recognition,
 )
@@ -99,8 +99,8 @@ class RouteTests(unittest.TestCase):
 
 class CaptureTests(unittest.TestCase):
     def input(self, driver, selection="", rejected=()):
-        self.enterContext(patch("audio_input.portaudio", return_value=nullcontext(driver)))
-        self.enterContext(patch("audio_input.sys", Mock(platform="fixture")))
+        self.enterContext(patch("jarvis.voice.audio_input.portaudio", return_value=nullcontext(driver)))
+        self.enterContext(patch("jarvis.voice.audio_input.sys", Mock(platform="fixture")))
         return self.enterContext(capture_input(
             group_routes([WASAPI, MME, DIRECT, MAPPER]), selection, Event(), rejected,
         ))
@@ -114,9 +114,9 @@ class CaptureTests(unittest.TestCase):
         self.assertGreater(capture.level, 0)
 
     def test_silent_wasapi_switches_to_mme_mapper(self):
-        self.enterContext(patch("audio_input.DIGITAL_SILENCE", 0.05))
+        self.enterContext(patch("jarvis.voice.audio_input.DIGITAL_SILENCE", 0.05))
         driver = FakeSoundDevice([(4, 48000, 1), (8, 44100, 1)], {4: 0, 8: 500})
-        self.enterContext(patch("audio_input.AUTO_ORDER", BACKENDS))
+        self.enterContext(patch("jarvis.voice.audio_input.AUTO_ORDER", BACKENDS))
         capture = self.input(driver, "endpoint-realtek")
         self.assertEqual(capture.route.index, 8)
         driver.opened[0][3].close.assert_called_once()
@@ -154,7 +154,7 @@ class CaptureTests(unittest.TestCase):
     def test_wasapi_uses_the_shared_mix_and_retries_a_format_without_words(self):
         from struct import pack
 
-        from windows_audio import decode_mix_format
+        from jarvis.windows.audio import decode_mix_format
 
         data = pack("<HHIIHHHHI", 0xfffe, 2, 48000, 384000, 8, 32, 22, 32, 3)
         data += bytes.fromhex("0300000000001000800000aa00389b71")
@@ -162,8 +162,8 @@ class CaptureTests(unittest.TestCase):
         route = replace(WASAPI, mix=decode_mix_format(data))
         self.assertEqual(next(iter(input_formats(route))), AudioFormat(48000, 2, dtype="float32"))
         driver = FakeSoundDevice([(4, 48000, 2)], {4: 500})
-        self.enterContext(patch("audio_input.portaudio", return_value=nullcontext(driver)))
-        self.enterContext(patch("audio_input.sys", Mock(platform="fixture")))
+        self.enterContext(patch("jarvis.voice.audio_input.portaudio", return_value=nullcontext(driver)))
+        self.enterContext(patch("jarvis.voice.audio_input.sys", Mock(platform="fixture")))
         rejected = set()
         inputs = group_routes([route])
         with capture_input(inputs, "endpoint-realtek", Event(), interface=BACKENDS[0]) as capture:
@@ -176,8 +176,8 @@ class CaptureTests(unittest.TestCase):
 
     def test_disconnected_saved_interface_recovers_on_the_same_device(self):
         driver = FakeSoundDevice([(7, 16000, 1)], {7: 500})
-        self.enterContext(patch("audio_input.portaudio", return_value=nullcontext(driver)))
-        self.enterContext(patch("audio_input.sys", Mock(platform="fixture")))
+        self.enterContext(patch("jarvis.voice.audio_input.portaudio", return_value=nullcontext(driver)))
+        self.enterContext(patch("jarvis.voice.audio_input.sys", Mock(platform="fixture")))
         with capture_input(group_routes([WASAPI, MME]), "endpoint-realtek", Event(),
                            interface="ASIO", recover_interface=True) as capture:
             self.assertEqual(capture.route.index, 7)
@@ -189,8 +189,8 @@ class CaptureTests(unittest.TestCase):
         preferred = next(iter(input_formats(route)))
         self.assertEqual(preferred, AudioFormat(48000, 1, True))
         driver = FakeSoundDevice([(4, 48000, 1)], {4: 500})
-        self.enterContext(patch("audio_input.portaudio", return_value=nullcontext(driver)))
-        self.enterContext(patch("audio_input.sys", Mock(platform="fixture")))
+        self.enterContext(patch("jarvis.voice.audio_input.portaudio", return_value=nullcontext(driver)))
+        self.enterContext(patch("jarvis.voice.audio_input.sys", Mock(platform="fixture")))
         with capture_input(group_routes([route]), "endpoint-realtek", Event(), interface=BACKENDS[0]):
             pass
         options = driver.stream_options[0]
@@ -209,7 +209,7 @@ class CaptureTests(unittest.TestCase):
         import audioop
         from math import pi, sin
 
-        from audio_input import input_formats
+        from jarvis.voice.audio_input import input_formats
 
         route = replace(WASAPI, rate=192000)
         formats = list(input_formats(route))
@@ -236,7 +236,7 @@ class CaptureTests(unittest.TestCase):
 @unittest.skipUnless(sys.platform == "win32", "Necesita Windows")
 class NativeAudioTests(unittest.TestCase):
     def test_queries_live_default_and_mappers_even_without_hardware(self):
-        from windows_audio import default_input, mapper_names
+        from jarvis.windows.audio import default_input, mapper_names
 
         with default_input() as current:
             identifier = current()
@@ -246,9 +246,9 @@ class NativeAudioTests(unittest.TestCase):
     def test_dialog_meter_and_explicit_test_use_the_selected_input(self):
         import tkinter as tk
 
-        from jarvis_gui import VoiceDialog
-        from preferences import VoiceSettings
-        from voice_recognition import MicRecognition
+        from jarvis.ui.gui import VoiceDialog
+        from jarvis.core.preferences import VoiceSettings
+        from jarvis.voice.recognition import MicRecognition
 
         root = tk.Tk()
         test, cancel = Mock(), Mock()

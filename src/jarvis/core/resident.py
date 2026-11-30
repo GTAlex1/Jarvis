@@ -14,28 +14,29 @@ from tkinter import filedialog, messagebox, simpledialog
 import json
 from pathlib import Path
 
-from assistant import Assistant
-from adaptation_dialog import AdaptationDialog
-from commands import POWER_PROHIBITIONS, clean, intent_labels, parse
-from permissions import BUTTON, CODE, HOTKEY, VERBAL, classify
-from security_dialog import SecurityDialog
-from dialogue import Clarification, SelectedCommand
-from preferences import (application_folders, save_application_folders, microphone_enabled, save_voice_settings, set_microphone,
+from jarvis.core.assistant import Assistant
+from jarvis.paths import SOURCE_ENTRY
+from jarvis.ui.adaptation_dialog import AdaptationDialog
+from jarvis.commands.parser import POWER_PROHIBITIONS, clean, intent_labels, parse
+from jarvis.security.permissions import BUTTON, CODE, HOTKEY, VERBAL, classify
+from jarvis.ui.security_dialog import SecurityDialog
+from jarvis.core.dialogue import Clarification, SelectedCommand
+from jarvis.core.preferences import (application_folders, save_application_folders, microphone_enabled, save_voice_settings, set_microphone,
                          set_startup, starts_with_windows, voice_settings, security_settings, save_security_settings,
                          adaptation_settings, save_adaptation_settings, update_channel, save_update_channel, save_lifecycle_settings)
-from speaker_dialog import SpeakerDialog
-from voice_authorization import (ApprovalAnswer, ExitAction, LocalApproval, PendingApproval,
+from jarvis.ui.speaker_dialog import SpeakerDialog
+from jarvis.security.authorization import (ApprovalAnswer, ExitAction, LocalApproval, PendingApproval,
                                  PowerAction, PowerScheduled, RejectedAction, UNVERIFIED)
-from windows_protection import ProfileStore
-from updater import VERSION, acknowledge_startup, install_update, latest_update, version_tuple
-from voice_service import STATE_LABELS, VoiceService
-from windows_tray import (WindowsTray, handover_kind, native_instance, request_handover,
+from jarvis.windows.protection import ProfileStore
+from jarvis.updates.updater import VERSION, acknowledge_startup, install_update, latest_update, version_tuple
+from jarvis.voice.service import STATE_LABELS, VoiceService
+from jarvis.windows.tray import (WindowsTray, handover_kind, native_instance, request_handover,
                           show_running_instance, single_instance)
-from voice_diagnostics import LOG, configure as configure_log
-from windows_actions import perform_power
-from app_catalog import name_key
-from voice_context import ContextOrder
-import english_voice
+from jarvis.voice.diagnostics import LOG, configure as configure_log
+from jarvis.windows.actions import perform_power
+from jarvis.applications.catalog import name_key
+from jarvis.voice.context import ContextOrder
+import jarvis.voice.english_voice as english_voice
 
 
 class Resident:
@@ -409,7 +410,7 @@ class Resident:
             return f"No se pudo completar la orden: {error}"
 
     def show_displays(self):
-        from display_dialog import DisplayDialog
+        from jarvis.ui.display_dialog import DisplayDialog
 
         dialog = getattr(self, "display_dialog", None)
         if dialog is not None and dialog.winfo_exists():
@@ -418,7 +419,7 @@ class Resident:
             self.display_dialog = DisplayDialog(self.root, self.assistant.desktop.displays)
 
     def configure_lifecycle(self):
-        from lifecycle import LifecycleSettings
+        from jarvis.applications.lifecycle import LifecycleSettings
 
         current = self.assistant.desktop.lifecycle_settings
         enabled = messagebox.askyesnocancel("JARVIS", "¿Cerrar también el launcher si se verifica que está libre?",
@@ -782,7 +783,7 @@ def start_process(*arguments):
         env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
         args = [sys.executable]
     else:
-        args = [sys.executable, str(Path(__file__).with_name("jarvis_gui.py"))]
+        args = [sys.executable, str(SOURCE_ENTRY)]
     subprocess.Popen([*args, *arguments], env=env, shell=False)
 
 

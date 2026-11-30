@@ -2,9 +2,9 @@
 import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk
 
-from commands import clean, POSITIONS, SPOKEN_NUMBERS
-from monitors import map_rectangles
-from preferences import display_aliases, save_display_aliases
+from jarvis.commands.parser import clean, POSITIONS, SPOKEN_NUMBERS
+from jarvis.core.monitors import map_rectangles
+from jarvis.core.preferences import display_aliases, save_display_aliases
 
 
 class DisplayDialog(tk.Toplevel):

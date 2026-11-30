@@ -1,7 +1,7 @@
 """Technology mascot artwork and labels for the Windows status icon."""
-from pathlib import Path
+from jarvis.paths import ASSETS
 
-ICONS = Path(__file__).resolve().parent / "assets" / "tray"
+ICONS = ASSETS / "tray"
 THEMES = {
     "waiting": ("waiting", "En espera"),
     "listening": ("listening", "Escuchando"),

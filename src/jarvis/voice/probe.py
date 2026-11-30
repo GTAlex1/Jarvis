@@ -5,14 +5,14 @@ from pathlib import Path
 from threading import Event
 import zlib
 
-from commands import parse
-from command_language import normalize_order
-from audio_input import AudioFormat, PcmConverter, input_devices
-from voice_audio import installed_voices, test_synthesis
-from speech_cancel import SpeechCancellation
-from speakers import Profile
-from biometric_audio import Reason, extract, verify
-from voice_recognition import (
+from jarvis.commands.parser import parse
+from jarvis.commands.language import normalize_order
+from jarvis.voice.audio_input import AudioFormat, PcmConverter, input_devices
+from jarvis.voice.audio import installed_voices, test_synthesis
+from jarvis.voice.speech_cancel import SpeechCancellation
+from jarvis.security.speakers import Profile
+from jarvis.security.biometric_audio import Reason, extract, verify
+from jarvis.voice.recognition import (
     CHUNK_FRAMES, RATE, SAMPLE_BYTES, Conversation, RecognitionProbe, SpanishRecognizer,
     WakeDetector, local_speaker_model, spanish_model, corroborate_wake, safe_redecode,
 )
@@ -157,8 +157,8 @@ def high_rate_command(model, command):
 def report(fixture_path, output_path):
     try:
         results = test_audio(Path(fixture_path))
-        from english_voice import installed, load
-        from tray_theme import ICONS
+        from jarvis.voice.english_voice import installed, load
+        from jarvis.ui.tray_theme import ICONS
 
         for icon in ("waiting", "listening", "processing", "executing", "error", "muted"):
             if not (ICONS / f"{icon}.ico").is_file():

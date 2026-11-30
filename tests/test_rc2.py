@@ -3,12 +3,12 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
-from app_catalog import Application, Catalog, Identity, consolidate
-from app_launch import Running, matches_identity
-from dialogue import Dialogue, SelectedCommand
-from game_providers import classify_shortcuts, game_app
-from jarvis import Desktop, canonical_windows_name, execute
-from windows_catalog import desktop_entries, exe_path, windows_inventory
+from jarvis.applications.catalog import Application, Catalog, Identity, consolidate
+from jarvis.applications.launch import Running, matches_identity
+from jarvis.core.dialogue import Dialogue, SelectedCommand
+from jarvis.applications.game_providers import classify_shortcuts, game_app
+from jarvis.windows.desktop import Desktop, canonical_windows_name, execute
+from jarvis.windows.catalog import desktop_entries, exe_path, windows_inventory
 
 
 class InventoryRegression(unittest.TestCase):
@@ -19,14 +19,14 @@ class InventoryRegression(unittest.TestCase):
                         r"E:\Games\RocketLeague")
         def local(name, path):
             return Application(name, "registry", Identity("file", path), (Identity("exe", path),))
-        with (patch("windows_catalog.inventory", return_value=snapshot),
-              patch("windows_catalog.uninstall_entries", return_value=()),
-              patch("game_providers.game_entries", return_value=(game,)),
-              patch("windows_catalog.registered_apps", return_value=(
+        with (patch("jarvis.windows.catalog.inventory", return_value=snapshot),
+              patch("jarvis.windows.catalog.uninstall_entries", return_value=()),
+              patch("jarvis.applications.game_providers.game_entries", return_value=(game,)),
+              patch("jarvis.windows.catalog.registered_apps", return_value=(
                   local("Editor", r"D:\Editor\Editor.exe"), local("Rocket binary", r"E:\Games\RocketLeague\RocketLeague.exe"))),
-              patch("windows_catalog.portable_folders", return_value=()),
-              patch("windows_catalog.portable_apps", side_effect=PermissionError),
-              self.assertLogs("app_catalog", "ERROR")):
+              patch("jarvis.windows.catalog.portable_folders", return_value=()),
+              patch("jarvis.windows.catalog.portable_apps", side_effect=PermissionError),
+              self.assertLogs("jarvis.applications.catalog", "ERROR")):
             result = windows_inventory()
         self.assertEqual({app.name for app in result.entries}, {"Editor", "Poke Gacha Online", "Rocket League"})
         self.assertEqual(result.failed, {"portable"})
@@ -39,7 +39,7 @@ class InventoryRegression(unittest.TestCase):
             catalog = Catalog(temp + "/catalog.json", (("epic", Mock(side_effect=[(app,), NameError()])),
                                                         ("registry", broken)), lambda _: True)
             try:
-                with self.assertLogs("app_catalog", "ERROR"):
+                with self.assertLogs("jarvis.applications.catalog", "ERROR"):
                     self.assertEqual(catalog.refresh().result(timeout=2), None)
                     catalog.refresh(force=True).result(timeout=2)
                 self.assertEqual(catalog.entries, (app,))
@@ -52,7 +52,7 @@ class InventoryRegression(unittest.TestCase):
         (pwa,) = desktop_entries({"Start": [{"Name": "Juego web", "AppID": appid, "Target": executable}]})
         shortcut = {"Name": "Juego web", "Id": appid, "Path": r"C:\Desktop\game.lnk", "Target": executable,
                     "Arguments": "--app-id=" + "a" * 32}
-        with patch("game_providers.existing_exe", side_effect=exe_path):
+        with patch("jarvis.applications.game_providers.existing_exe", side_effect=exe_path):
             (link,) = classify_shortcuts((shortcut,))
         self.assertEqual(consolidate((pwa, link))[0].route.kind, "appsfolder")
         self.assertFalse(matches_identity(pwa, Running(4, executable, "Chrome", 1)))
@@ -89,23 +89,23 @@ class InventoryRegression(unittest.TestCase):
 
 class ContextualVoice(unittest.TestCase):
     def test_english_sample_is_transcribed_with_the_optional_model(self):
-        import english_voice
+        import jarvis.voice.english_voice as english_voice
         from pathlib import Path
-        from commands import parse
-        from voice_probe import fixture
-        from voice_recognition import SpanishRecognizer
+        from jarvis.commands.parser import parse
+        from jarvis.voice.probe import fixture
+        from jarvis.voice.recognition import SpanishRecognizer
 
         if not english_voice.installed():
             self.skipTest("Modelo inglés opcional no instalado")
         recognizer = SpanishRecognizer(english_voice.load())
-        audio = fixture(Path(__file__).parent / "tests/voice", "rc2-open-firefox-en")
+        audio = fixture(Path(__file__).parent / "voice", "rc2-open-firefox-en")
         text = recognizer.feed(audio) or recognizer.finish()
         self.assertIsNotNone(text)
         self.assertEqual(parse(text.text), ("open", "firefox"))
 
     def test_contextual_targets_are_always_confirmed_and_never_promoted_by_hints(self):
-        from app_catalog import resolve
-        from voice_context import ContextTitle
+        from jarvis.applications.catalog import resolve
+        from jarvis.voice.context import ContextTitle
 
         examples = {"rocket lic": "Rocket League", "fortuna": "Fortnite",
                     "sin impacto": "Genshin Impact", "epic ellos": "Epic Games",
@@ -123,25 +123,25 @@ class ContextualVoice(unittest.TestCase):
                          (("Epic Games",), False))
 
     def test_alias_correction_is_explicit_and_does_not_create_actions(self):
-        from commands import parse
-        from voice_adaptation import Adaptation
-        from preferences import voice_settings
+        from jarvis.commands.parser import parse
+        from jarvis.voice.adaptation import Adaptation
+        from jarvis.core.preferences import voice_settings
 
         neutral = Adaptation()
         options = neutral.corrected("rock lic", "Rocket League")
         self.assertEqual(neutral.aliases, ())
         self.assertEqual(parse(options.apply("abre rock lic")), ("open", "rocket league"))
         self.assertEqual(parse(options.apply("no abras rock lic")), ("prohibit", "abriré", "rock lic"))
-        with patch("preferences.read_value", return_value='{"enabled": true, "device": "webcam", "language": "en"}'):
+        with patch("jarvis.core.preferences.read_value", return_value='{"enabled": true, "device": "webcam", "language": "en"}'):
             settings = voice_settings()
             self.assertEqual((settings.device, settings.language), ("webcam", "en"))
-        with patch("preferences.read_value", return_value='{"device": "webcam"}'):
+        with patch("jarvis.core.preferences.read_value", return_value='{"device": "webcam"}'):
             self.assertEqual(voice_settings().language, "es")
 
 
 class LaunchAndTray(unittest.TestCase):
     def test_game_start_has_separate_launcher_process_window_and_timeout_phases(self):
-        from app_launch import launch_progress
+        from jarvis.applications.launch import launch_progress
         game = game_app("Rocket League", "epic", Identity("uri", "product"),
                         r"D:\Games\RocketLeague", r"D:\Games\RocketLeague\RocketLeague.exe",
                         note="Pulsa Jugar en el cliente.")
@@ -155,7 +155,7 @@ class LaunchAndTray(unittest.TestCase):
 
     def test_submitting_game_releases_caller_before_verification(self):
         from threading import Event
-        from app_launch import LaunchMonitor
+        from jarvis.applications.launch import LaunchMonitor
         checked = Event()
         game = game_app("Stellar Race", "steam", Identity("uri", "steam://rungameid/1"),
                         r"D:\Steam\Stellar Race")
@@ -183,9 +183,9 @@ class LaunchAndTray(unittest.TestCase):
 
     def test_icons_and_tray_version_handover_policy(self):
         from struct import unpack_from
-        from tray_theme import ICONS, appearance
-        from windows_tray import ActiveInstance, handover_kind
-        from updater import VERSION
+        from jarvis.ui.tray_theme import ICONS, appearance
+        from jarvis.windows.tray import ActiveInstance, handover_kind
+        from jarvis.updates.updater import VERSION
         self.assertEqual(VERSION, "0.6.5-rc.5")
         variants = [appearance(state)[0] for state in
                     ("waiting", "listening", "processing", "executing", "unavailable", "muted")]
@@ -200,8 +200,8 @@ class LaunchAndTray(unittest.TestCase):
         self.assertEqual(handover_kind(ActiveInstance(1, 21), VERSION), "manual")
 
     def test_menu_exposes_exit_and_state_controls(self):
-        from resident import Resident
-        from preferences import VoiceSettings
+        from jarvis.core.resident import Resident
+        from jarvis.core.preferences import VoiceSettings
 
         app = Resident.__new__(Resident)
         for name in ("show", "toggle_microphone", "toggle_startup", "toggle_voice", "open_voice_settings",
@@ -227,7 +227,7 @@ class NativeWindowIdentity(unittest.TestCase):
         import ctypes as c
         from ctypes import wintypes as w
         import tkinter as tk
-        from windows_appid import APP_ID, IID_PROPERTY_STORE, PropertyKey, PropertyValue
+        from jarvis.windows.appid import APP_ID, IID_PROPERTY_STORE, PropertyKey, PropertyValue
 
         root = tk.Tk()
         root.title("JARVIS native AppID fixture")

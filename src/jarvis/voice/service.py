@@ -8,26 +8,26 @@ from queue import Empty, SimpleQueue
 from threading import Event, Lock, Thread
 from time import monotonic
 
-from preferences import VoiceSettings
-from commands import CANCEL_ORDERS, POWER_PROHIBITIONS, WAKE_WORD, clean, parse
-from command_language import normalize_order
-from permissions import CATEGORIES, classify
-from voice_adaptation import Adaptation
-from voice_intent import OPPOSITES, alternative_transcripts, contradictory, verb_evidence
-from voice_context import ContextOrder, TARGET_ACTIONS, foreign_name_hypotheses, hypotheses, target_audio, target_words
-import english_voice
-from call_audio import PlaybackActivity, needs_clean_turn
-from windows_audio import playback_meter
-from dialogue import STOP, Dialogue, SelectedCommand, Turn, split_speech
-from speech_cancel import SpeechCancellation
-from wake_word import BYTES_PER_SECOND
-from audio_input import CaptureError, DefaultInputChanged, capture_input, input_devices, reject_recognition
-from voice_audio import installed_voices, speak
-from voice_diagnostics import LOG, configure as configure_log
-from biometric_audio import MESSAGES, Reason, extract, verify
-from speakers import ENROLLMENT_FRAMES
-from voice_authorization import ApprovalAnswer, UNVERIFIED
-from voice_recognition import (Conversation, RecognitionProbe, SpanishRecognizer, WakeDetector,
+from jarvis.core.preferences import VoiceSettings
+from jarvis.commands.parser import CANCEL_ORDERS, POWER_PROHIBITIONS, WAKE_WORD, clean, parse
+from jarvis.commands.language import normalize_order
+from jarvis.security.permissions import CATEGORIES, classify
+from jarvis.voice.adaptation import Adaptation
+from jarvis.voice.intent import OPPOSITES, alternative_transcripts, contradictory, verb_evidence
+from jarvis.voice.context import ContextOrder, TARGET_ACTIONS, foreign_name_hypotheses, hypotheses, target_audio, target_words
+import jarvis.voice.english_voice as english_voice
+from jarvis.voice.call_audio import PlaybackActivity, needs_clean_turn
+from jarvis.windows.audio import playback_meter
+from jarvis.core.dialogue import STOP, Dialogue, SelectedCommand, Turn, split_speech
+from jarvis.voice.speech_cancel import SpeechCancellation
+from jarvis.voice.wake_word import BYTES_PER_SECOND
+from jarvis.voice.audio_input import CaptureError, DefaultInputChanged, capture_input, input_devices, reject_recognition
+from jarvis.voice.audio import installed_voices, speak
+from jarvis.voice.diagnostics import LOG, configure as configure_log
+from jarvis.security.biometric_audio import MESSAGES, Reason, extract, verify
+from jarvis.security.speakers import ENROLLMENT_FRAMES
+from jarvis.security.authorization import ApprovalAnswer, UNVERIFIED
+from jarvis.voice.recognition import (Conversation, RecognitionProbe, SpanishRecognizer, WakeDetector,
                                local_speaker_model, spanish_model, corroborate_wake, safe_redecode)
 
 STATE_LABELS = {
@@ -200,7 +200,7 @@ class VoiceService:
         if self.english is None:
             self.english = english_voice.load()
         self.model_used = monotonic()
-        from voice_recognition import decode_buffer
+        from jarvis.voice.recognition import decode_buffer
 
         segments = decode_buffer(self.english, clip, ())
         independent = (" ".join(result.text for result in segments)

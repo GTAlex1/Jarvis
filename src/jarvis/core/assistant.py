@@ -1,9 +1,9 @@
 """Command execution shared by desktop frontends and future input sources."""
 from concurrent.futures import ThreadPoolExecutor
 
-from dialogue import SelectedCommand
-from jarvis import Desktop, execute
-from voice_authorization import RejectedAction
+from jarvis.core.dialogue import SelectedCommand
+from jarvis.windows.desktop import Desktop, execute
+from jarvis.security.authorization import RejectedAction
 
 
 class Assistant:

@@ -3,14 +3,14 @@ from pathlib import Path
 import sys
 from threading import Event
 import unittest
-from biometric_audio import Reading
+from jarvis.security.biometric_audio import Reading
 from unittest.mock import Mock, patch
 from uuid import uuid4
 
-from preferences import VoiceSettings
-from voice_recognition import MODEL_PATH, SPEAKER_MODEL_PATH, TIMEOUT, Conversation, MicRecognition, Transcript
-from voice_service import RecognitionRouteError, VoiceService
-from speakers import Profile, VoiceSample
+from jarvis.core.preferences import VoiceSettings
+from jarvis.voice.recognition import MODEL_PATH, SPEAKER_MODEL_PATH, TIMEOUT, Conversation, MicRecognition, Transcript
+from jarvis.voice.service import RecognitionRouteError, VoiceService
+from jarvis.security.speakers import Profile, VoiceSample
 
 VECTOR = (1.0,) + (0.0,) * 127
 SAMPLE = VoiceSample(VECTOR, 120)
@@ -65,8 +65,8 @@ class VoiceServiceTest(unittest.TestCase):
 
         with (patch.object(service, "recognize", return_value=recognizer),
               patch.object(service, "sample", return_value=Reading(None, sample=SAMPLE)),
-              patch.object(service, "model", None), patch("voice_service.speak", side_effect=playback),
-              patch("voice_service.PLAYBACK_GUARD_SECONDS", 0)):
+              patch.object(service, "model", None), patch("jarvis.voice.service.speak", side_effect=playback),
+              patch("jarvis.voice.service.PLAYBACK_GUARD_SECONDS", 0)):
             service.listen(capture, detector, settings)
 
         service.submit.assert_called_once_with("abre spotify", PROFILE.id)
@@ -80,9 +80,9 @@ class VoiceServiceTest(unittest.TestCase):
         service.configure(VoiceSettings(enabled=True), microphone=False)
         self.assertIsNone(service.thread)
         service.on_state.assert_called_once_with("muted", "")
-        with patch("voice_service.speak") as speak:
+        with patch("jarvis.voice.service.speak") as speak:
             service.changed.clear()
-            from dialogue import Dialogue
+            from jarvis.core.dialogue import Dialogue
             settings = VoiceSettings(enabled=True)
             turn = service.interpret(Transcript("cierra Spotify", 0.31, SAMPLE), Dialogue(), settings, 0, PROFILE.id)
             service.play(turn.speech, settings)
@@ -109,12 +109,12 @@ class VoiceServiceTest(unittest.TestCase):
         microphone = Mock()
         microphone.__enter__ = Mock(return_value=capture)
         microphone.__exit__ = Mock(return_value=False)
-        from audio_input import Inputs
+        from jarvis.voice.audio_input import Inputs
 
-        with (patch("voice_service.input_devices", return_value=Inputs((), ())),
-              patch("voice_service.capture_input", side_effect=[OSError("desconectado"), microphone]),
-              patch("voice_service.WakeDetector", return_value=Mock(feed=Mock(return_value=None))),
-              patch("voice_service.RETRY_SECONDS", 0.01)):
+        with (patch("jarvis.voice.service.input_devices", return_value=Inputs((), ())),
+              patch("jarvis.voice.service.capture_input", side_effect=[OSError("desconectado"), microphone]),
+              patch("jarvis.voice.service.WakeDetector", return_value=Mock(feed=Mock(return_value=None))),
+              patch("jarvis.voice.service.RETRY_SECONDS", 0.01)):
             try:
                 service.configure(VoiceSettings(enabled=True), microphone=True)
                 self.assertTrue(waiting.wait(3))
@@ -128,7 +128,7 @@ class VoiceServiceTest(unittest.TestCase):
     def test_preview_switches_backend_when_a_signal_has_no_words(self):
         from contextlib import nullcontext
 
-        from audio_input import BACKENDS, Route, group_routes
+        from jarvis.voice.audio_input import BACKENDS, Route, group_routes
 
         mme = Route(1, "Micrófono", BACKENDS[1], 44100, 1, "mme", default=True)
         ds = Route(2, "Micrófono", BACKENDS[2], 48000, 1, "ds")
@@ -141,8 +141,8 @@ class VoiceServiceTest(unittest.TestCase):
             attempted.append(route.api)
             return nullcontext(Mock(route=route, label=route.api))
 
-        with (patch("voice_service.input_devices", return_value=devices),
-              patch("voice_service.capture_input", side_effect=open_input),
+        with (patch("jarvis.voice.service.input_devices", return_value=devices),
+              patch("jarvis.voice.service.capture_input", side_effect=open_input),
               patch.object(service, "preview", side_effect=[
                   MicRecognition(True, False, "", False), MicRecognition(True, True, "abre spotify", True),
               ])):
@@ -166,15 +166,15 @@ class VoiceServiceTest(unittest.TestCase):
 
         exchange.feed.side_effect = receive
         capture = Mock(level=30, label="Micrófono", read=Mock(return_value=bytes(1600)))
-        with patch("voice_service.Conversation", return_value=exchange):
+        with patch("jarvis.voice.service.Conversation", return_value=exchange):
             service.listen(capture, Mock(), VoiceSettings(), automatic=True)
         service.submit.assert_not_called()
 
     def test_older_settings_get_automatic_interface_without_resetting_other_fields(self):
-        from preferences import voice_settings
+        from jarvis.core.preferences import voice_settings
 
         saved = '{"enabled":true,"device":"realtek","voice":"Helena","volume":42,"sensitivity":4}'
-        with patch("preferences.read_value", return_value=saved):
+        with patch("jarvis.core.preferences.read_value", return_value=saved):
             self.assertEqual(voice_settings(), VoiceSettings(True, "realtek", "Helena", 42, 4))
 
 
@@ -182,9 +182,9 @@ class VoiceServiceTest(unittest.TestCase):
                      (SPEAKER_MODEL_PATH / "final.ext.raw").is_file(), "Requiere los modelos de voz locales")
 class SyntheticAudioTest(unittest.TestCase):
     def test_recognition_of_synthetic_spanish_commands(self):
-        from voice_probe import test_audio
+        from jarvis.voice.probe import test_audio
 
-        report = test_audio(Path(__file__).with_name("tests") / "voice")
+        report = test_audio(Path(__file__).with_name("voice"))
         self.assertEqual(report["reconocimiento_192khz"], "correcto")
         self.assertEqual(report["continuación_e_interrupción"], "correcto")
         self.assertEqual(report["verificación_local_de_hablante"], "correcto")
@@ -195,10 +195,10 @@ class WindowsVoicePreferencesTest(unittest.TestCase):
     def test_roundtrip_and_existing_user_defaults(self):
         import winreg
 
-        from preferences import save_voice_settings, voice_settings
+        from jarvis.core.preferences import save_voice_settings, voice_settings
 
         path = fr"Software\JARVIS\VoiceTest-{uuid4().hex}"
-        with patch("preferences.SETTINGS_KEY", path):
+        with patch("jarvis.core.preferences.SETTINGS_KEY", path):
             try:
                 self.assertEqual(voice_settings(), VoiceSettings())
                 custom = VoiceSettings(True, "Micrófono USB", "Microsoft Helena", 45, 4, "MME",

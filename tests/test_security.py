@@ -8,20 +8,20 @@ from unittest.mock import Mock, patch
 import sys
 import unittest
 
-from biometric_audio import Reading
-from permissions import SecurityPolicy
-from command_language import normalize_order, phonetic_score
-from commands import parse
-from dialogue import Clarification, Dialogue
-from jarvis import Desktop, execute
-from preferences import VoiceSettings
-from resident import Resident
-from speakers import Profile, VoiceSample, decode_profiles, encode_profiles, identify
-from test_voice import PROFILE, SAMPLE, VECTOR
-from voice_authorization import LocalApproval, PendingApproval
-from voice_recognition import Transcript
-from voice_service import VoiceService
-from windows_protection import ProfileStore
+from jarvis.security.biometric_audio import Reading
+from jarvis.security.permissions import SecurityPolicy
+from jarvis.commands.language import normalize_order, phonetic_score
+from jarvis.commands.parser import parse
+from jarvis.core.dialogue import Clarification, Dialogue
+from jarvis.windows.desktop import Desktop, execute
+from jarvis.core.preferences import VoiceSettings
+from jarvis.core.resident import Resident
+from jarvis.security.speakers import Profile, VoiceSample, decode_profiles, encode_profiles, identify
+from tests.test_voice import PROFILE, SAMPLE, VECTOR
+from jarvis.security.authorization import LocalApproval, PendingApproval
+from jarvis.voice.recognition import Transcript
+from jarvis.voice.service import VoiceService
+from jarvis.windows.protection import ProfileStore
 
 OTHER_VECTOR = (0.0, 1.0) + (0.0,) * 126
 OTHER = Profile("other", "Segunda persona", (OTHER_VECTOR,) * 3)
@@ -99,8 +99,8 @@ class SpeakerSecurityTest(unittest.TestCase):
         with (patch.object(service, "recognize", side_effect=decoders),
               patch.object(service, "sample", side_effect=[Reading(None, sample=SAMPLE),
                                                          Reading(None, sample=VoiceSample(OTHER_VECTOR, 90))]),
-              patch("voice_service.speak"),
-              patch("voice_service.PLAYBACK_GUARD_SECONDS", 0)):
+              patch("jarvis.voice.service.speak"),
+              patch("jarvis.voice.service.PLAYBACK_GUARD_SECONDS", 0)):
             service.listen(capture, detector, VoiceSettings(enabled=True))
         service.submit.assert_called_once_with("ayuda", PROFILE.id)
         self.assertEqual(service.last_state[0], "voice_rejected")
@@ -126,7 +126,7 @@ class SpeakerSecurityTest(unittest.TestCase):
         with (patch.object(service, "recognize", return_value=decoder),
               patch.object(service, "sample", return_value=Reading(None, sample=SAMPLE)) as verify,
               patch.object(service, "play", return_value=("", False)),
-              patch("voice_service.PLAYBACK_GUARD_SECONDS", 0)):
+              patch("jarvis.voice.service.PLAYBACK_GUARD_SECONDS", 0)):
             service.listen(capture, detector, VoiceSettings(enabled=True, conversational=False))
         verify.assert_called_once_with(b"tail")
         service.submit.assert_called_once_with("abre spotify", PROFILE.id)
@@ -175,18 +175,18 @@ class ApprovalTest(unittest.TestCase):
         self.assertIsNone(Dialogue().answer("bloquea el equipo", local).command)
         self.assertIsNone(Dialogue().turn("sí", 0).command)
         resident.assistant.submit_voice.assert_not_called()
-        with patch("resident.simpledialog.askstring", return_value="incorrecto"):
+        with patch("jarvis.core.resident.simpledialog.askstring", return_value="incorrecto"):
             resident.confirm_voice()
         resident.assistant.submit_voice.assert_not_called()
         self.assertIsNone(resident.pending_approval)
         resident.require_confirmation(local, PROFILE.id, Future())
         request = resident.pending_approval
-        with patch("resident.simpledialog.askstring", return_value=request.code):
+        with patch("jarvis.core.resident.simpledialog.askstring", return_value=request.code):
             resident.confirm_voice()
         resident.assistant.submit_voice.assert_called_once()
         self.assertTrue(resident.assistant.submit_voice.call_args.kwargs["approved"])
         self.assertIsNone(resident.pending_approval)
-        with patch("resident.messagebox.showinfo"), patch("resident.simpledialog.askstring", return_value=request.code):
+        with patch("jarvis.core.resident.messagebox.showinfo"), patch("jarvis.core.resident.simpledialog.askstring", return_value=request.code):
             resident.confirm_voice()
         resident.assistant.submit_voice.assert_called_once()
 
@@ -194,7 +194,7 @@ class ApprovalTest(unittest.TestCase):
         resident = resident_fixture()
         request = PendingApproval(LocalApproval("salir", "Salir"), PROFILE.id, "000123", monotonic() - 1, "expired")
         resident.pending_approval = request
-        with (patch("resident.messagebox.showinfo"), patch("resident.simpledialog.askstring") as dialog):
+        with (patch("jarvis.core.resident.messagebox.showinfo"), patch("jarvis.core.resident.simpledialog.askstring") as dialog):
             resident.confirm_voice()
         dialog.assert_not_called()
         resident.microphone = False
@@ -216,7 +216,7 @@ class LanguageTest(unittest.TestCase):
         desktop = Desktop.__new__(Desktop)
         desktop.applications = lambda: [("Rocket League", "RocketId"), ("Spotify", "SpotifyId")]
         self.assertGreater(phonetic_score("roquet lig", "Rocket League"), 0.9)
-        with patch("jarvis.os.startfile", create=True) as launch:
+        with patch("jarvis.windows.desktop.os.startfile", create=True) as launch:
             result = execute(desktop, "abre roquet lig", conversational=True, policy=SecurityPolicy("Estricto"))
             self.assertIsInstance(result, Clarification)
             self.assertEqual([option.label for option in result.options], ["Rocket League"])

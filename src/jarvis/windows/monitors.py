@@ -2,7 +2,7 @@
 import ctypes as c
 from ctypes import wintypes as w
 
-from windows_tray import bind
+from jarvis.windows.tray import bind
 
 
 class DisplayDevice(c.Structure):

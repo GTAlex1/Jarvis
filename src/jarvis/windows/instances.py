@@ -2,9 +2,9 @@
 import ctypes as c
 from ctypes import wintypes as w
 
-from app_launch import Running
-from windows_tray import bind
-from windows_appid import WindowAppId
+from jarvis.applications.launch import Running
+from jarvis.windows.tray import bind
+from jarvis.windows.appid import WindowAppId
 
 
 class WindowsInstances:

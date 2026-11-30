@@ -3,11 +3,12 @@ from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 
+from jarvis.paths import ASSETS
+
 RATE = 16000
 SAMPLE_BYTES = 2
 CHUNK_FRAMES = RATE // 20
 BYTES_PER_SECOND = RATE * SAMPLE_BYTES
-ASSETS = Path(__file__).resolve().parent / "assets"
 WAKE_WORD = "Jarvis"
 
 

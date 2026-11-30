@@ -3,7 +3,7 @@ from difflib import SequenceMatcher
 import json
 import re
 
-from command_language import phonetic_key, phonetic_score, simplify
+from jarvis.commands.language import phonetic_key, phonetic_score, simplify
 
 TARGET_ACTIONS = frozenset(("open", "close", "minimize", "restore", "focus", "place"))
 TARGET_MARKERS = {"es": {"open": "abre", "close": "cierra", "minimize": "minimiza",
@@ -58,7 +58,7 @@ def contextual_score(query, label):
 def hypotheses(model, pcm, action, query, names, language="es"):
     """Rescore only shortlisted names made of words the acoustic model knows."""
     from vosk import KaldiRecognizer
-    from wake_word import RATE, SAMPLE_BYTES
+    from jarvis.voice.wake_word import RATE, SAMPLE_BYTES
 
     if action not in TARGET_ACTIONS or not pcm:
         return ()
@@ -99,7 +99,7 @@ def target_words(transcript, query):
 
 def target_audio(transcript, query, pcm):
     """Use word timestamps to isolate the name after the recognized verb."""
-    from wake_word import RATE, SAMPLE_BYTES
+    from jarvis.voice.wake_word import RATE, SAMPLE_BYTES
 
     words = target_words(transcript, query)
     if not words:
@@ -115,7 +115,7 @@ def target_audio(transcript, query, pcm):
 def foreign_name_hypotheses(model, pcm, query, names):
     """A second acoustic model can suggest names but cannot propose actions."""
     from vosk import KaldiRecognizer
-    from wake_word import RATE, SAMPLE_BYTES
+    from jarvis.voice.wake_word import RATE, SAMPLE_BYTES
 
     choices = {}
     for name in sorted(set(names), key=lambda name: (-contextual_score(query, name), name))[:12]:

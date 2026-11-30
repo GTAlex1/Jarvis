@@ -1,7 +1,7 @@
 """Names and geometric relations for a logical desktop."""
 from dataclasses import dataclass
 
-from commands import clean
+from jarvis.commands.parser import clean
 
 
 @dataclass(frozen=True)

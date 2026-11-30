@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+from jarvis.paths import SOURCE_ENTRY
+
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 SETTINGS_KEY = r"Software\JARVIS"
 APP_NAME = "JARVIS"
@@ -26,7 +28,7 @@ def current_startup_command():
     windowed = executable.with_name("pythonw.exe")
     if not windowed.is_file():
         raise OSError("No se encontró pythonw.exe para iniciar JARVIS sin consola.")
-    return startup_command(windowed, Path(__file__).with_name("jarvis_gui.py").resolve())
+    return startup_command(windowed, SOURCE_ENTRY)
 
 
 def read_value(path, name, default):
@@ -141,7 +143,7 @@ def save_voice_settings(settings):
 
 
 def security_settings():
-    from permissions import BLOCK, CATEGORIES, SecurityPolicy
+    from jarvis.security.permissions import BLOCK, CATEGORIES, SecurityPolicy
 
     raw = read_value(SETTINGS_KEY, "SecuritySettings", None)
     if raw is None:
@@ -162,7 +164,7 @@ def save_security_settings(policy):
 
 
 def adaptation_settings():
-    from voice_adaptation import Adaptation
+    from jarvis.voice.adaptation import Adaptation
 
     try:
         saved = json.loads(read_value(SETTINGS_KEY, "VoiceAdaptation", "{}"))
@@ -209,7 +211,7 @@ def save_update_channel(value):
 
 
 def lifecycle_settings():
-    from lifecycle import LifecycleSettings
+    from jarvis.applications.lifecycle import LifecycleSettings
 
     try:
         data = json.loads(read_value(SETTINGS_KEY, "LauncherLifecycle", "{}"))

@@ -1,10 +1,10 @@
 """Assess the spoken operator independently of the application it names."""
 import json
 
-from commands import ACTIONS, ENGLISH_REQUEST, clean, parse
-from command_language import REQUEST
-from intent_words import colloquial_verb
-from wake_word import BYTES_PER_SECOND, RATE
+from jarvis.commands.parser import ACTIONS, ENGLISH_REQUEST, clean, parse
+from jarvis.commands.language import REQUEST
+from jarvis.commands.words import colloquial_verb
+from jarvis.voice.wake_word import BYTES_PER_SECOND, RATE
 
 
 OPPOSITES = {"open": "close", "close": "open"}
