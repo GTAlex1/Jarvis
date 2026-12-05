@@ -121,6 +121,7 @@ def run_lab():
     events = SimpleQueue()
     runs = {}
     vosk = None
+    batch = 1
 
     def add_line(value):
         output.configure(state="normal")
@@ -168,6 +169,7 @@ def run_lab():
                 add_line(value)
             else:
                 button.configure(state="normal")
+                batch_button.configure(state="normal" if runs else "disabled")
                 status.configure(text="Prueba terminada")
         root.after(100, receive)
 
@@ -180,15 +182,31 @@ def run_lab():
             status.configure(text="Selecciona un binario y un modelo locales válidos.")
             return
         button.configure(state="disabled")
+        batch_button.configure(state="disabled")
         status.configure(text="Escuchando durante seis segundos. Di la frase ahora.")
         Thread(target=work, args=(phrase, binary, weights, gpu.get())).start()
+
+    def next_batch():
+        nonlocal batch
+        if not runs:
+            return
+        batch += 1
+        runs.clear()
+        batch_button.configure(state="disabled")
+        add_line(f"\n══ Tanda {batch} ══")
+        status.configure(text=f"Tanda {batch}: contadores a cero; se conservan los resultados anteriores.")
 
     def close():
         stop.set()
         root.destroy()
 
-    button = ttk.Button(root, text="Grabar y comparar", command=start)
-    button.grid(row=5, padx=10, pady=8, sticky="w")
+    controls = ttk.Frame(root)
+    controls.grid(row=5, padx=10, pady=8, sticky="w")
+    button = ttk.Button(controls, text="Grabar y comparar", command=start)
+    button.pack(side="left")
+    batch_button = ttk.Button(controls, text="Nueva tanda", command=next_batch, state="disabled")
+    batch_button.pack(side="left", padx=(8, 0))
+    add_line("══ Tanda 1 ══")
     root.protocol("WM_DELETE_WINDOW", close)
     root.after(100, receive)
     root.mainloop()
