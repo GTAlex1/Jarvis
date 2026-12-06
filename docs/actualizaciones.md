@@ -1,13 +1,27 @@
-# Canales de actualización
+# Instalar y actualizar JARVIS
 
-El canal **Estable** es el predeterminado. Solo ofrece publicaciones estables con un JARVIS.exe verificable. El canal **Experimental**, que debe activarse voluntariamente, añade las prereleases de GitHub publicadas para pruebas. Se elige desde la bandeja y se conserva por usuario.
+## ¿Necesito descargar otro ejecutable?
 
-La opción **Canal estable** permite pedir un regreso explícito desde una candidata. Se comprueban la disponibilidad, el tamaño y la huella del ejecutable; el cambio de canal por sí solo no instala una versión. Pulsa **Actualizar y reiniciar** y revisa la confirmación. La sustitución espera al cierre de la instancia, conserva una copia local hasta verificar el nuevo arranque y restaura el original si falla. No modifica los perfiles biométricos ni la configuración del usuario.
+| Si estás en esta situación | Qué hacer |
+| --- | --- |
+| Instalas desde cero y quieres la versión estable | Descarga `JARVIS.exe` de **Assets** en [0.6.4.1 (estable)](https://github.com/GTAlex1/Jarvis/releases/tag/v0.6.4.1). |
+| Quieres probar el canal experimental desde cero o tu copia no tiene selector de canal (rc.2 o anterior) | Descarga una vez `JARVIS.exe` de **Assets** en [0.6.5-rc.5 (experimental)](https://github.com/GTAlex1/Jarvis/releases/tag/v0.6.5-rc.5). Es una candidata de pruebas, no la versión estable. |
+| Ya tienes 0.6.5-rc.3, rc.4 o una versión posterior con selector de canal | No descargues otro archivo: usa el actualizador de la bandeja. Si estás en rc.3 o rc.4, la última candidata compatible publicada es rc.5; no hay que instalar rc.4 como paso intermedio. |
 
-El actualizador consulta release-policy.json en la rama experimental además del registro incluido en su propio ejecutable. Si no puede comprobar el registro remoto, puede seguir utilizándose JARVIS y reintentar más tarde. Las versiones bloqueadas no se ofrecen y la prohibición se comprueba de nuevo antes de descargar. [Registro de descargas retiradas](versiones-defectuosas.md)
+### Si descargas JARVIS.exe manualmente
 
-rc.2 y las revisiones anteriores no tienen selector de canal. Para la primera transición, cierra JARVIS completamente en la bandeja y reemplaza su ejecutable en la ubicación actual por el activo de la prerelease. Después selecciona **Canal experimental**. Las siguientes candidatas podrán llegar desde el propio asistente.
+En GitHub elige el ejecutable `JARVIS.exe`, no los ZIP de código fuente. En una instalación nueva, guárdalo en una carpeta de tu usuario y ábrelo. Si ya tienes JARVIS, selecciona **Salir completamente** desde su icono junto al reloj de Windows: cerrar con la X solo oculta el panel. Sustituye el ejecutable conservando su nombre y ubicación, y vuelve a abrirlo. Así se conservan tus ajustes y perfiles locales y no se rompe el inicio automático.
 
-Si autorizas volver a un binario anterior a rc.3, ese binario carece del selector de canal. Para entrar otra vez en el canal experimental desde allí necesitarás de nuevo un ejecutable que incluya el selector. Cambiar la preferencia a Estable sin instalar una versión antigua conserva el selector actual.
+### Si actualizas desde JARVIS
 
-Con rc.3 instalada, selecciona **Canal experimental** y **Buscar actualizaciones** para recibir rc.4. El canal Estable solo ofrece versiones estables compatibles.
+1. Abre el menú del icono de JARVIS junto al reloj de Windows.
+2. Para recibir candidatas, selecciona **Canal experimental**. En **Estable** solo se ofrecen versiones estables compatibles.
+3. Pulsa **Buscar actualizaciones**. Si se ofrece una versión, pulsa **Actualizar y reiniciar** y confirma. Si ya tienes rc.5 y no hay una candidata posterior, no necesitas hacer nada más.
+
+## Volver a Estable
+
+La opción **Canal estable** permite pedir un regreso explícito desde una candidata. Cambiar de canal no instala nada sin que lo confirmes. Si JARVIS ofrece un ejecutable anterior, la instalación espera a que se cierre la instancia, conserva una copia local hasta verificar el siguiente arranque y restaura el original si falla. No modifica la configuración ni los perfiles de voz.
+
+Si vuelves a un ejecutable anterior a rc.3, perderás el selector de canal en esa versión. Para volver a probar candidatas, sustituye el ejecutable una vez con el indicado arriba. Cambiar la preferencia a Estable sin instalar una versión antigua no elimina el selector.
+
+El actualizador verifica el tamaño y la huella SHA-256 del ejecutable. Además de su registro incluido, puede consultar [la política de versiones](../assets/release-policy.json); las versiones bloqueadas no se ofrecen. Si la comprobación falla, puedes seguir usando JARVIS y reintentar después. [Registro de versiones y descargas](versiones-defectuosas.md)

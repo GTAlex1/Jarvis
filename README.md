@@ -6,9 +6,13 @@ El código de la aplicación está en [`src/jarvis/`](src/jarvis/), las pruebas 
 
 ## Descargar y abrir
 
-1. Descarga `JARVIS.exe` desde [GitHub Releases](https://github.com/GTAlex1/Jarvis/releases).
-2. Guarda y abre el ejecutable desde una carpeta de tu usuario. Usa una ubicación fija si activas el inicio automático.
-3. Con VS Code abierto, escribe `VSCode izquierda` y pulsa **Intro**.
+- **Instalación normal:** en [la versión estable 0.6.4.1](https://github.com/GTAlex1/Jarvis/releases/tag/v0.6.4.1), descarga `JARVIS.exe` de **Assets**.
+- **Para probar el canal experimental desde cero o si tu copia no tiene selector de canal:** en [la candidata 0.6.5-rc.5](https://github.com/GTAlex1/Jarvis/releases/tag/v0.6.5-rc.5), descarga `JARVIS.exe` de **Assets**. Si ya tenías JARVIS, ciérralo por completo y sustituye el ejecutable en la misma carpeta.
+- **Si ya tienes rc.3 o posterior:** para actualizar dentro del canal experimental, usa la bandeja: **Canal experimental → Buscar actualizaciones → Actualizar y reiniciar**. No descargues otro ejecutable si la aplicación te ofrece la actualización.
+
+Guarda el ejecutable en una carpeta de tu usuario y ábrelo. Usa una ubicación fija si activas el inicio automático. Para probarlo, con VS Code abierto escribe `VSCode izquierda` y pulsa **Intro**.
+
+[Guía de instalación, cambios de canal y regreso a estable](docs/actualizaciones.md)
 
 ## Bandeja del sistema
 
@@ -71,13 +75,11 @@ Pulsa **Probar micrófono** y di «abre Spotify». La prueba distingue señal, a
 
 ## Actualizaciones
 
-**0.6.4.2 es una revisión experimental para validación interna.** Desde 0.6.4.1 puedes usar **Buscar actualizaciones** y **Actualizar y reiniciar**. Desde 0.6.4 o anterior, sal de JARVIS en la bandeja y reemplaza el ejecutable una sola vez por el de la [release de 0.6.4.2](https://github.com/GTAlex1/Jarvis/releases/tag/v0.6.4.2). Conserva el nombre y la carpeta si tienes configurado el inicio automático. Se conservan tus datos locales.
-
 JARVIS comprueba GitHub Releases al arrancar. Si hay una versión nueva, pulsa **Actualizar y reiniciar** y confirma el reinicio. La descarga se verifica con SHA-256 antes de sustituir el ejecutable. El actualizador se incluye desde la versión 0.3.0. Para aplicar la actualización, JARVIS sale por completo, espera a que Windows libere el ejecutable y se vuelve a abrir. El actualizador conserva la copia anterior hasta que el nuevo arranque se confirma. Si falla, guarda el paso y el error en `%LOCALAPPDATA%/JARVIS/actualizacion.log`.
 
 El identificador de la aplicación está en `src/jarvis/updates/updater.py`. GitHub Actions compila y prueba la aplicación en Windows. La rama de desarrollo entrega el ejecutable como artefacto de CI.
 
-Elige **Canal estable** o **Canal experimental** en la bandeja. Para llegar desde rc.2 o una versión anterior, instala una vez el ejecutable de [la prerelease rc.3](https://github.com/GTAlex1/Jarvis/releases/tag/v0.6.5-rc.3). A partir de ahí recibirás candidatas desde JARVIS si activas el canal experimental. [Canales y regreso a estable](docs/actualizaciones.md) · [Registro de versiones](docs/versiones-defectuosas.md)
+Para elegir el ejecutable inicial, actualizar una candidata o volver al canal Estable, consulta la [guía de canales](docs/actualizaciones.md). [Registro de versiones](docs/versiones-defectuosas.md)
 
 ## Catálogo de aplicaciones y juegos
 
